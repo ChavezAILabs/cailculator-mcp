@@ -1,242 +1,157 @@
-# CAILculator — Lean 4 Formal Verification
+# CAILculator — Lean 4 Proofs
 
-**Chavez AI Labs LLC — Applied Pathological Mathematics™**
+**Chavez AI Labs LLC**
 
----
+This folder holds the Lean 4 files behind CAILculator's claims, plus the research record they grew out of. Three files support tools that ship in CAILculator 3.0.0: `BilateralCollapse.lean` here, and the two proofs in [`review/`](./review/). The rest concern retired tools or the CAIL-RH Investigation, and are kept as a record.
 
-## Why Machine-Verified Mathematics
-
-The standard in mathematical research is peer review: human experts read a proof and judge it correct. Peer review is powerful, but it cannot guarantee that every algebraic step compiles from axioms without error. Lean 4 can.
-
-Lean 4 is a formal proof assistant — a programming language in which mathematical statements are propositions and proofs are programs the compiler type-checks. A proof that compiles in Lean 4 is not *argued* to be correct; it is *verified* to be correct by the type system, all the way down to a small, auditable kernel. No step can be skipped, no hand-wave accepted.
-
-This matters especially for high-dimensional nonassociative algebra, where human intuition about commutativity, associativity, and zero behavior regularly fails. The sedenion multiplication table has 256 entries. CAILculator's zero divisor identities are products of specific index combinations in that table. Lean 4 checks that each claimed identity holds exactly, not approximately. Some files below check these identities with `native_decide`, which relies on compiled code instead of the kernel; see the next section.
-
-### What `native_decide` means
-
-For a finite check such as "this product of two sedenions is zero", Lean offers two tactics. `decide` asks the kernel to evaluate the check itself, so the result is kernel-verified. `native_decide` compiles the check to machine code, runs it, and records the result through the axiom `Lean.ofReduceBool`. The kernel then trusts the compiler's answer without re-checking the computation. A theorem proved this way lists `Lean.ofReduceBool` in its `#print axioms` footprint, and its trusted base includes the Lean compiler, not only the kernel. Mathlib does not accept `native_decide`.
-
-In this directory, `RHForcingArgument.lean` (the 18 Pattern theorems in Part 1, 36 calls) and `e8_weyl_orbit_unification.lean` (`Theorem_1a`, `Theorem_1b`) use `native_decide`. `BilateralCollapse.lean` does not: its proofs expand the products component by component and close them with `norm_num`. The word appears in that file only inside comments.
-
-### The current moment
-
-Formal verification is no longer a niche discipline. DeepMind's AlphaProof used Lean 4 to solve four of six 2024 International Mathematical Olympiad problems. Terence Tao and collaborators have been formalizing major results in Lean 4. The fields of AI and mathematics are converging on machine-checked proof as the standard of rigor. CAILculator's Lean 4 foundation was built with this standard in mind.
-
-### What "zero sorry" means
-
-Lean 4 allows an escape hatch called `sorry` — a placeholder that admits any proposition without proof, so a file can compile while work is in progress. A file with `sorry` stubs is not formally verified; the axiom `sorryAx` appears in its footprint. **All canonical proofs in this directory have zero sorry stubs.** When `#print axioms` is run on any theorem below, `sorryAx` does not appear.
-
-### Verified by Aristotle
-
-Key proofs in this directory were submitted to **Aristotle** (Harmonic Math's independent Lean 4 verification engine) for confirmation. Aristotle compiles the proof independently and returns the axiom footprint — the minimal set of foundational assumptions the proof rests on. This provides independent confirmation beyond the local build.
+Lean is never called at runtime. The tools compute in floating point (the search uses exact integer signs) and re-check results numerically; see [Relation to the runtime](#relation-to-the-runtime).
 
 ---
 
-## The Verified Chain
+## At a glance
 
-This directory contains exactly the files that form the chain, and nothing else. Three foundational files anchor the CAILculator engine. Twelve files extend that foundation through the CAIL-RH Investigation into a forcing argument whose final theorem is conditional on the Riemann Hypothesis itself, taken as an axiom (see `RiemannHypothesisProof.lean` below).
+| File | What it proves | Kind of proof | Status |
+|---|---|---|---|
+| `review/SearchCriterion.lean` | The criterion behind the exact two-term zero-divisor search: (e_i + s e_j)(e_k + t e_l) = 0 exactly when it holds | Kernel-checked (Lean 4.33.1) | **Supports a 3.0.0 tool** (`search_zero_divisors`) |
+| `review/RankTest.lean` | The newsroom peer rank test flags at most ⌊α(n + 1)⌋ / (n + 1) ≤ α of subjects under exchangeability, with ties | Kernel-checked (Lean 4.33.1) | **Supports 3.0.0 tools** (formula F-PCT-2) |
+| `BilateralCollapse.lean` | Gateway pair S1 is a bilateral zero divisor in the sedenions; the collapse formula for its span | Kernel-checked (`norm_num`, no `native_decide`) | **Supports a 3.0.0 tool** |
+| `RHForcingArgument.lean` | Part 1: all six Canonical Six pairs bilateral at 16D, 32D and 64D. Part 2: the critical-line uniqueness lemma the RH chain uses | Part 1 by `native_decide` (36 calls); Part 2 kernel-checked | Part 1 supports the Canonical Six constants; Part 2 is research |
+| `ChavezTransform_genuine.lean` | Integrability and a stability bound for the scalar-channel restriction of the Chavez Transform | Kernel-checked | Record (tool retired in 3.0.0) |
+| `e8_weyl_orbit_unification.lean` | Norm and Weyl-reflection facts about the Canonical Six P-vectors | `Theorem_1a`, `Theorem_1b` by `native_decide` | Record (tool retired in 3.0.0) |
+| 11 further files (the RH chain) | A forcing argument ending in a theorem that assumes the Riemann Hypothesis as an axiom | Kernel-checked; two non-standard axioms, see below | Record; **does not prove RH** |
 
-### Foundational proofs (engine core)
-
-#### `BilateralCollapse.lean`
-
-The algebraic core of CAILculator. Proves two theorems for Gateway S1 (the `P1`/`Q1` pair in 16D Cayley-Dickson algebra):
-
-**`Pattern1_CD4`** — The bilateral zero divisor identity:
-```
-P1 4 * Q1 4 = 0  ∧  Q1 4 * P1 4 = 0
-```
-Neither factor is zero; their product annihilates in both orders. This is the algebraic foundation for every ZDTP transmission.
-
-**`bilateral_collapse`** — The exact collapse formula:
-```
-(a • P + b • Q) * (b • P + c • Q) = scalar(-2b(a+c))
-```
-Any product of two elements drawn from the span of a gateway pair, with matched cross-coefficient, produces a rational scalar.
-
-**`scalar_channel`** — Existence form of the above: such a product always lands in `ℝ · e₀`.
-
-Axiom footprint: `[propext, Classical.choice, Quot.sound]`, the standard Mathlib axioms. The file uses no `native_decide` (the proofs expand each product and close it with `norm_num`). This footprint is to be re-confirmed with `#print axioms` on a build. The file proves the identity for S1 only; the bilateral identities for all six pairs are in `RHForcingArgument.lean`, by `native_decide`.
+No file in this folder contains a `sorry`. (The word appears only in comments.)
 
 ---
 
-#### `ChavezTransform_genuine.lean`
+## How much to trust each proof
 
-Formal verification of the Chavez Transform — to our knowledge, the first integral transform to use zero divisor elements within its kernel.
+Lean checks a proof against a small kernel. Three things can widen what you are trusting, and this folder has all three.
 
-The algebraic model: `Sed := EuclideanSpace ℝ (Fin 16)` with a genuine 256-entry Cayley-Dickson multiplication table (not zero-filled). The kernel `K_Z P Q x = 2‖x‖²(‖P‖² + ‖Q‖²)` is computed exactly.
+### `native_decide`
 
-**`chavez_transform_convergence`** — The transform value is finite for any bounded integrable function on any bounded domain. Unconditional — does not require `P*Q = 0`.
+For a finite check such as "this product of two sedenions is zero", `decide` asks the kernel to evaluate the check itself. `native_decide` instead compiles the check to machine code, runs it, and records the answer through the axiom `Lean.ofReduceBool`. The kernel trusts that answer without re-checking it, so the trusted base grows to include the Lean compiler. Mathlib does not accept `native_decide`.
 
-**`chavez_transform_stability`** — The sharp stability bound:
-```
-|C[f]| ≤ M · ‖f‖₁     where M = 2(‖P‖² + ‖Q‖²) / (α · e)
-```
-This is the bound implemented in `src/cailculator_mcp/core/chavez_transform.py`. The `α ≤ 5.0` cap enforced at runtime follows directly from it — as `α → 0`, `M → ∞` and the bound becomes vacuous.
+Used in: `RHForcingArgument.lean` (the 18 Pattern theorems of Part 1, two calls each) and `e8_weyl_orbit_unification.lean` (`Theorem_1a`, `Theorem_1b`). Not used in `BilateralCollapse.lean`: its proofs expand each product component by component and close with `norm_num`.
 
-Axiom footprint: `[propext, Classical.choice, Quot.sound]`. Zero sorry stubs. Verified by Aristotle (session UUID `b9538de0`).
+### Axioms that are not Lean's standard three
 
-*Note:* This file supersedes `ChavezTransform_Specification_aristotle.lean` (Aristotle UUID `0bfec79d`), which used a zero-function multiplication making all its theorems vacuous. That file has been removed from this directory.
+Lean's standard axioms are `propext`, `Classical.choice` and `Quot.sound`. Two files declare more:
 
----
+- **`riemann_critical_line`** (declared in `ZetaIdentification.lean`) is the Riemann Hypothesis itself, stated for Mathlib's `riemannZeta`. Everything that depends on it is conditional on RH. See [The RH chain](#the-rh-chain).
+- **`riemannZeta_functional_symmetry_approx`** (declared in `EulerProductBridge.lean`) states that ζ(s) = ζ(1 − s) for every s. **This is false** (ζ(2) = π²/6, ζ(−1) = −1/12), and the file's own comment says so. A false axiom lets Lean prove anything in whatever depends on it. In this folder it is used only to build the definition `riemannZeta_prime_lift`, and no theorem uses that definition. `riemann_hypothesis` does not depend on it, because `RiemannHypothesisProof.lean` does not import `EulerProductBridge.lean`. It should still be removed or replaced with Mathlib's true functional equation (`riemannZeta_one_sub`).
 
-#### `e8_weyl_orbit_unification.lean`
+### Recorded versus inferred footprints
 
-An exploratory result connecting the Canonical Six P-vectors to E8 lattice structure. This is the most preliminary of CAILculator's formal components — active research, not a closed theorem.
+`#print axioms <theorem>` lists everything a theorem rests on. Recorded output exists, from a clean build in the CAIL-RH Investigation repository (`verification/` there), for `riemann_hypothesis`, the Chavez Transform theorems, and several RH-chain theorems. The footprints for `BilateralCollapse.lean`, `RHForcingArgument.lean` and `e8_weyl_orbit_unification.lean` below are read from the source, not from a recorded run, and should be confirmed on a build.
 
-**`Theorem_1a`** — The five distinct P-vectors of the Canonical Six all have norm² = 2, consistent with lying on the E8 first shell. Proved by `native_decide`.
+### Aristotle
 
-**`Theorem_1b`** — The antipodal pair: v₂ + v₃ = 0, and the single simple Weyl reflection s_{α₄} maps v₂ to v₃. Proved by `native_decide`.
-
-**`Theorem_1c`** — All five P-vectors reduce to the same dominant weight λ under specific Weyl group reduction sequences — evidence for a single Weyl orbit.
-
-Axiom footprint: `Theorem_1a` and `Theorem_1b` add `Lean.ofReduceBool` to the standard three (`native_decide`); per-theorem footprints are to be confirmed with `#print axioms` on a build. An earlier version of this page listed `Nat.rec` as an axiom; it is a recursor, not an axiom. What this does not prove: the full 240-root E8 orbit structure, or that the six gateways are *only* on the E8 first shell. The associated tooling (`map_e8_orbit`) is marked experimental in the MCP server accordingly.
+Several files were written with Aristotle (Harmonic's AI theorem prover). That says how the proofs were produced, not why they are correct: the guarantee comes from Lean checking them, and from the footprints above.
 
 ---
 
-### CAIL-RH Investigation (Phases 58–70)
+## The files
 
-The following twelve files form a single linear import chain, each importing the one before it. They make up a forcing argument whose final theorem assumes the Riemann Hypothesis as an axiom, so the chain does not prove RH (see `RiemannHypothesisProof.lean` below and the CAIL-RH Investigation corrections register, C-021). The chain begins with the bilateral zero divisor algebra proved in `BilateralCollapse.lean` and `RHForcingArgument.lean`, builds through analytic structure theorems, and terminates at `RiemannHypothesisProof.lean`.
+### `review/` (supports 3.0.0 tools)
 
-The chain is live research, not a closed book. The honest framing of where it stands is in the final file.
+Two standalone files from the 2026-12-11 review of CAILculator 3.0.0. The proofs were produced with AI assistance (Open Math OS running DeepSeek V4.1 Flash) and machine-checked by the reviewer in Lean 4.33.1 with Mathlib. Each footprint is `[propext, Classical.choice, Quot.sound]`; neither file uses `sorry` or `native_decide`. Toolchain, dependency revisions, file hashes and attribution are in [`review/PROVENANCE.md`](./review/PROVENANCE.md), which travels with the files.
+
+- **`SearchCriterion.lean`** (21 theorems, ending in `two_term_zero_iff`). For an algebra whose basis product is `e_p * e_q = S p q • e_(p ⊕ q)` with integer signs, and i ≠ j, k ≠ l, s, t ∈ {±1}: `(e_i + s e_j)(e_k + t e_l) = 0` if and only if `i ⊕ j = k ⊕ l`, `S i k + s t S j l = 0` and `t S i l + s S j k = 0`. This is what lets the exact search check O(d²) index pairs instead of O(d⁴) products without missing any. The criterion is CAILculator's own; the proof is new. It covers the criterion over the integers, not the floating-point path or the Python code itself.
+- **`RankTest.lean`** (7 theorems). The peer rank test's p-value `(1 + peers at or beyond the subject) / (n + 1)` is valid for every peer set, every α and with ties (`rank_test_valid`); it can flag exactly when `1/(n + 1) ≤ α` (`rank_test_can_flag_iff`); and the bound is attained (`rank_test_boundary_attainable`). The result is classical (exact randomization tests, Fisher and Hoeffding); the machine-checked proof is new.
+
+They have not been rebuilt in this repository yet: they need Mathlib for Lean 4.33.1, while the project in this folder pins 4.28.0.
+
+### `BilateralCollapse.lean` (supports a 3.0.0 tool)
+
+For gateway S1, the pair `P1 = e₁ + e₁₄`, `Q1 = e₃ + e₁₂` in the 16-dimensional Cayley-Dickson algebra (sedenions), over ℚ:
+
+- **`Pattern1_CD4`**: `P1 * Q1 = 0` and `Q1 * P1 = 0`, with neither factor zero.
+- **`bilateral_collapse`**: `(a•P1 + b•Q1) * (b•P1 + c•Q1) = scalar(−2b(a + c))` for all rational a, b, c.
+- **`scalar_channel`**: the existence form: such a product is always a rational scalar.
+
+Footprint (from source): `[propext, Classical.choice, Quot.sound]`. This file covers S1 only. The other five pairs are proved in `RHForcingArgument.lean` Part 1, by `native_decide`.
+
+### `RHForcingArgument.lean`
+
+**Part 1 (over ℚ).** For each of the six Canonical Six pairs at 16D, 32D and 64D, a Pattern theorem proving the bilateral identity and that the commutator `[Pᵢ, Qᵢ]` is zero: 18 theorems, 36 `native_decide` calls. Their footprints add `Lean.ofReduceBool`.
+
+**Part 2 (over ℝ, `EuclideanSpace ℝ (Fin 16)`).** `F_base_not_in_kernel` and `critical_line_uniqueness`: the commutator `[F(t, σ), F(t, 1 − σ)]` vanishes for every `t ≠ 0` exactly when `σ = 1/2`. The objects are built so that this holds (CAIL-RH register, C-021), so it is a fact about the construction, not evidence about the zeros of ζ.
+
+Per-theorem footprints are pending (register C-024).
+
+### `ChavezTransform_genuine.lean` (record)
+
+Proves two theorems about the **scalar-channel restriction** of the Chavez Transform, with the 256-entry sedenion multiplication table:
+
+- **`chavez_transform_integrable`**: the integrand is integrable under the stated hypotheses.
+- **`chavez_transform_stability`**: `|C[f]| ≤ M · ‖f‖₁` with `M = 2(‖P‖² + ‖Q‖²) / (α · e)`.
+
+Only the scalar-channel restriction is verified; the zero-divisor structure of the full transform is not exercised (register C-018). This copy was updated on 2026-12-14 to the corrected version from the CAIL-RH Investigation repository, which replaced the earlier `chavez_transform_convergence`: that theorem was vacuous, since it only claimed the value is bounded by some number (register C-017). Footprint (recorded there): `[propext, Classical.choice, Quot.sound]`. The Chavez Transform tool was retired in CAILculator 3.0.0.
+
+### `e8_weyl_orbit_unification.lean` (record)
+
+Exploratory. `Theorem_1a`: the five distinct Canonical Six P-vectors have norm² = 2, as vectors on the E8 first shell do. `Theorem_1b`: `v₂ + v₃ = 0`, and the simple reflection `s_{α₄}` maps `v₂` to `v₃`. `Theorem_1c`: the five vectors reduce to the same dominant weight under given reduction sequences. It does not prove the full 240-root orbit structure, or that the gateways lie only on the first shell. Footprints add `Lean.ofReduceBool` for `Theorem_1a` and `Theorem_1b`. The E8 tool was retired in CAILculator 3.0.0.
+
+### The RH chain
+
+Eleven files build on `RHForcingArgument.lean`. Each imports the one listed above it, except that the last two both import `ZetaIdentification.lean`:
 
 ```
 RHForcingArgument
-    └── MirrorSymmetryHelper
-            └── MirrorSymmetry
-                    └── UnityConstraint
-                            └── NoetherDuality
-                                    └── UniversalPerimeter
-                                            └── AsymptoticRigidity
-                                                    └── SymmetryBridge
-                                                            └── PrimeEmbedding
-                                                                    └── ZetaIdentification
-                                                                            └── EulerProductBridge
-                                                                                    └── RiemannHypothesisProof
+└── MirrorSymmetryHelper
+    └── MirrorSymmetry
+        └── UnityConstraint
+            └── NoetherDuality
+                └── UniversalPerimeter
+                    └── AsymptoticRigidity
+                        └── SymmetryBridge
+                            └── PrimeEmbedding
+                                └── ZetaIdentification      (declares riemann_critical_line)
+                                    ├── RiemannHypothesisProof
+                                    └── EulerProductBridge  (declares the false approx axiom)
 ```
 
-#### `RHForcingArgument.lean` — Phase 58
+`ChavezTransform_genuine.lean` also imports `RHForcingArgument.lean`.
 
-The algebraic core of the RH investigation. Contains two parts merged in one file.
-
-**Part 1 (over ℚ):** All six Canonical Six pairs bilateral at CD4, CD5, and CD6 (16D, 32D, 64D), and all six commutators `[Pi, Qi] = 0` at each level: 18 Pattern theorems, each a bilateral identity and a commutator identity, proved by `native_decide` (36 calls). Zero sorry stubs. These theorems add `Lean.ofReduceBool` to their axiom footprint.
-
-**Part 2 (over ℝ):** The forcing skeleton using `EuclideanSpace ℝ (Fin 16)`. Proves:
-
-- **`F_base_not_in_kernel`** — The base state `F(t, σ)` is not in the sedenion kernel for any `t ≠ 0`.
-- **`critical_line_uniqueness`** — The commutator `[F(t,σ), F(t,1−σ)] = 0` for all `t ≠ 0` if and only if `σ = 1/2`.
-
-These two theorems are what the upper chain plugs into.
-
-#### `MirrorSymmetryHelper.lean` — Phase 57 (helper)
-
-Auxiliary lemmas for the mirror symmetry proof. Imports `RHForcingArgument`.
-
-#### `MirrorSymmetry.lean` — Phase 57
-
-Proves the mirror symmetry invariance theorem using the gap theorem structure from the forcing argument.
-
-#### `UnityConstraint.lean` — Phase 58
-
-Energy-symmetry duality. Proves that the orthogonal balance condition required by the forcing argument follows from the Phase 56 symmetry invariance.
-
-#### `NoetherDuality.lean` — Phase 59 (Pillar 2)
-
-Noether duality: the conserved quantity associated with the mirror symmetry group action.
-
-#### `UniversalPerimeter.lean` — Phase 59 (Pillar 1)
-
-Universal perimeter bounds. Establishes the outer containment constraint on the structural forcing argument.
-
-#### `AsymptoticRigidity.lean` — Phase 59 (Pillar 3)
-
-Asymptotic rigidity: the forcing argument's conclusions hold in the limit, not just at finitely many test points.
-
-#### `SymmetryBridge.lean` — Phase 60/61
-
-Connects the algebraic symmetry results to the analytic forcing framework. Phase 61 redefined `F_base` and `u_antisym` to their final forms used throughout the upper chain.
-
-#### `PrimeEmbedding.lean` — Phase 63
-
-Prime exponential embedding. Establishes `mirror_identity` via Route B: the sedenion zeta surrogate `ζ_sed` satisfies the required functional equation, applied externally to the forcing argument.
-
-#### `ZetaIdentification.lean` — Phase 64/65
-
-Formal identification layer. Introduces the `PrimeExponentialLift` structure — the bridge between the abstract forcing argument and Mathlib's `riemannZeta`. Route C of the identification proof.
-
-#### `EulerProductBridge.lean` — Phase 67–69
-
-The Euler product bridge. Establishes that the structural inducement conditions from Phase 63 hold for `riemannZeta` via the Euler product form. Absorbs and extends the standalone `riemannZeta_zero_symmetry` result.
-
-#### `RiemannHypothesisProof.lean` — Phase 70
-
-The final theorem. It is conditional: the proof uses the axiom `riemann_critical_line`, which is the Riemann Hypothesis itself, so the theorem restates its own assumption and does not prove RH.
-
-```lean
-theorem riemann_hypothesis (s : ℂ)
-    (hs_zero : riemannZeta s = 0)
-    (hs_nontrivial : 0 < s.re ∧ s.re < 1) :
-    s.re = 1 / 2
-```
-
-The proof chain: `ζ(s) = 0` forces commutator vanishing (`zeta_zero_forces_commutator`) → commutator vanishing forces `σ = 1/2` (`critical_line_uniqueness`, Phase 58) → `mirror_identity` (Phase 63) supplies the required symmetry hypothesis → `σ = Re(s) = 1/2`.
-
-**Axiom footprint:**
-```
-#print axioms riemann_hypothesis
-→ [riemann_critical_line, propext, Classical.choice, Quot.sound]
-```
-
-`riemann_critical_line` is the sole non-standard axiom. It is the Riemann Hypothesis stated directly in Mathlib's `riemannZeta`:
-
-```lean
-axiom riemann_critical_line (s : ℂ)
-    (hs_zero : riemannZeta s = 0)
-    (hs_nontrivial : 0 < s.re ∧ s.re < 1) :
-    s.re = 1 / 2
-```
-
-Because this axiom is the statement being "proved", `riemann_hypothesis` follows from it directly; the chain adds nothing to the evidence about where the zeros of ζ lie. `#print axioms` reports this openly, and `sorryAx` is absent. What the chain does show, conditional on that axiom, is that the algebraic forcing argument is internally consistent and that commutator vanishing is equivalent to `σ = 1/2` for the objects defined here. Those objects are built to vanish on the critical line, so this equivalence is not evidence about the critical line either (CAIL-RH register, C-021). Closing the gap would mean proving `riemann_critical_line`, which is RH.
-
-The investigation continues.
-
----
-
-## Axiom Summary
-
-| File | Axiom footprint | Status |
+| File | Header | First main result |
 |---|---|---|
-| `BilateralCollapse.lean` | `[propext, Classical.choice, Quot.sound]` (no `native_decide`; to be re-confirmed on a build) | Zero sorry — complete |
-| `ChavezTransform_genuine.lean` | `[propext, Classical.choice, Quot.sound]` | Zero sorry — complete |
-| `e8_weyl_orbit_unification.lean` | Standard three, plus `Lean.ofReduceBool` for `Theorem_1a`/`1b` (`native_decide`) | Zero sorry — exploratory |
-| `RHForcingArgument.lean` | Standard three for the Part 2 theorems once checked; the 18 Part 1 Pattern theorems add `Lean.ofReduceBool` (`native_decide`). Per-theorem footprints pending | Zero sorry — see CAIL-RH register C-024 |
-| RH chain (Phases 58–69) | `[riemann_critical_line, propext, Classical.choice, Quot.sound]` | Zero sorry — conditional on RH as an axiom |
-| `RiemannHypothesisProof.lean` | `[riemann_critical_line, propext, Classical.choice, Quot.sound]` | Zero sorry — conditional on RH as an axiom; does not prove RH |
+| `MirrorSymmetryHelper.lean` | helper | coordinate lemmas for the commutator `[u_antisym, F_base t]` |
+| `MirrorSymmetry.lean` | Phase 57 | `mirror_symmetry_invariance` |
+| `UnityConstraint.lean` | Phase 58 | `unity_constraint_absolute` |
+| `NoetherDuality.lean` | Phase 59 | `symmetry_bridge` |
+| `UniversalPerimeter.lean` | Phase 59 | `universal_trapping_lemma` |
+| `AsymptoticRigidity.lean` | Phase 59 | `infinite_gravity_well` |
+| `SymmetryBridge.lean` | Phases 60–61 | `symmetry_bridge_conditional` |
+| `PrimeEmbedding.lean` | Phase 63 | `energy_RFE` |
+| `ZetaIdentification.lean` | Phases 64–65 | `bilateral_collapse_iff_RH`, `euler_sedenion_bridge` |
+| `EulerProductBridge.lean` | Phases 67–69 | `riemannZeta_zero_symmetry`, `completedRiemannZeta_real_on_critical_line` |
+| `RiemannHypothesisProof.lean` | Phase 70 | `riemann_hypothesis` |
 
-Recorded `#print axioms` output exists for the Chavez Transform and RH-chain theorems (in the CAIL-RH Investigation repository's `verification/` folder). The other rows are inferred from the source, and where a file uses `native_decide`, the footprint is inferred from where it is used.
+**What the final theorem means.** `riemann_hypothesis` states that every nontrivial zero of `riemannZeta` has real part 1/2. Its recorded footprint is
 
----
+```
+[riemann_critical_line, propext, Classical.choice, Quot.sound]
+```
 
-## Verification Infrastructure
-
-- **Language:** Lean 4 (`leanprover/lean4:v4.28.0`)
-- **Library:** Mathlib (`v4.28.0`)
-- **Independent verifier:** [Aristotle](https://aristotle.harmonic.fun) (Harmonic Math)
-- **Build:** `lake build` from this directory
-- **Configuration:** `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`
-
----
-
-## Relation to the Runtime
-
-Lean proofs are not called at runtime. The relationship is:
-
-1. `BilateralCollapse.lean` proves the bilateral identity and collapse formula for S1; `RHForcingArgument.lean` proves the bilateral identities for all six pairs (by `native_decide`).
-2. Those coordinates are hardcoded as constants in `src/cailculator_mcp/core/canonical_six.py`, attributed to `BilateralCollapse.lean`.
-3. At runtime, `verify_bilateral_collapse()` independently reconfirms the bilateral property numerically at 10⁻¹⁵ via numpy — not a Lean call, but an independent arithmetic gate that runs on every transmission.
-
-The Lean proof establishes the mathematical truth. The runtime oracle enforces it on every execution.
+and `riemann_critical_line` is that same statement, taken as an axiom. So the theorem restates its assumption: **it does not prove the Riemann Hypothesis**, and the chain adds no evidence about where the zeros of ζ lie (register C-021). Closing the gap would mean proving `riemann_critical_line`, which is RH.
 
 ---
 
-*Chavez AI Labs — "Better math, less suffering."*
+## Building
+
+- **Toolchain:** `leanprover/lean4:v4.28.0` (`lean-toolchain`)
+- **Mathlib:** `v4.28.0`, commit `8f9d9cf` (`lake-manifest.json`)
+- **Build:** `lake build` from this folder builds the RH-chain files listed in `lakefile.toml`. The `review/` files are standalone scripts for Lean 4.33.1 (one `import Mathlib` each) and are not part of this project. `BilateralCollapse.lean`, `ChavezTransform_genuine.lean` and `e8_weyl_orbit_unification.lean` are not lake targets; check one with `lake env lean <file>`.
+
+These files have not been rebuilt in this repository. The recorded builds and `#print axioms` runs are in the CAIL-RH Investigation repository. On 2026-12-14 the lakefile's `EulerAudit` target was removed, because no such file is in this folder.
+
+---
+
+## Relation to the runtime
+
+1. `BilateralCollapse.lean` proves the bilateral identity for S1 without `native_decide`. `RHForcingArgument.lean` proves it for all six pairs, by `native_decide`.
+2. The Canonical Six coordinates are constants in `src/cailculator_mcp/core/canonical_six.py`.
+3. The algebra tools (`verify_bilateral_oracle`, `search_zero_divisors`) never call Lean. Each result they report is re-checked numerically, to 10⁻¹⁵, by `verify_bilateral_collapse()` in `src/cailculator_mcp/core/bilateral_collapse.py`. The golden suite checks the tools against the S1 result above.
+
+The Lean proof says the identity is true. The numerical check confirms that each computation agrees with it.

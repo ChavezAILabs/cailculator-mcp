@@ -48,7 +48,8 @@ In Cayley-Dickson algebras every two-term pair with PQ = 0 also has QP = 0; in C
 Some statements are proved in Lean 4; the tools compute in floating point (or, for the search, with exact integer signs), and Lean is not called at runtime. [lean/README.md](./lean/README.md) lists each file's axiom footprint; two files use `native_decide`, which trusts compiled code instead of the Lean kernel.
 
 - **[BilateralCollapse.lean](./lean/BilateralCollapse.lean)**: proves that the gateway pair S1, (e₁ + e₁₄, e₃ + e₁₂), is a bilateral zero divisor in the sedenions, without `native_decide`. The golden suite checks the tools against it.
-- The other Lean files (the Chavez Transform's stability bound, the E8 exploration) concern retired tools and are kept as a record.
+- **[lean/review/](./lean/review/)**: two proofs from the 3.0.0 review, machine-checked in Lean 4.33.1 with Mathlib and produced with AI assistance. `SearchCriterion.lean` proves the criterion the exact two-term zero-divisor search relies on: a two-term product is zero exactly when the criterion holds (integer signs; the floating-point path is not covered, and the proof is about the criterion, not the Python code). `RankTest.lean` proves the newsroom peer rank test flags at most a share α of subjects when nothing is unusual. Provenance and file hashes are in [PROVENANCE.md](./lean/review/PROVENANCE.md).
+- The other Lean files (the Chavez Transform's stability bound, the E8 exploration, the CAIL-RH Investigation chain) concern retired tools or research and are kept as a record. The RH chain's final theorem assumes the Riemann Hypothesis as an axiom and does not prove it.
 
 ---
 

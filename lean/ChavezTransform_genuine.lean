@@ -3,7 +3,10 @@ ChavezTransform_genuine.lean
 Chavez AI Labs LLC — Applied Pathological Mathematics
 April 2026
 
-Formal verification of the Chavez Transform with genuine sedenion multiplication.
+Formal verification of a scalar-channel restriction of the Chavez Transform,
+using genuine sedenion multiplication (see Scope note below -- this file does
+NOT verify the transform's zero-divisor structure, which is its actual
+subject; see CORRECTIONS.md C-018).
 Supersedes ChavezTransform_Specification_aristotle.lean (UUID 0bfec79d), where
 CD4_mul was defined as the zero function, making all theorems vacuous.
 
@@ -33,10 +36,44 @@ Design:
   - Domain: parametric (a, b]  (matches IntervalIntegrable)
 
 Key Results:
-  - chavez_transform_convergence: finite value for any bounded integrable f
+  - chavez_transform_integrable (2026-09-09, replaces the vacuous
+    chavez_transform_convergence -- see CORRECTIONS.md C-017): the
+    transform's integrand f(x)*K(P,Q,realToSed x,α,d) is genuinely
+    IntegrableOn (a,b] whenever f is interval-integrable and α,d > 0.
+    This is where "the integral converges" actually has content, unlike
+    the old theorem's `∃ C, |C[f]| ≤ C`, which holds for any real number
+    regardless of hypotheses. h_bounded was dropped from the old
+    signature -- confirmed unnecessary by the standing hypothesis-use
+    check (integrability of f, not boundedness, is what the proof needs;
+    K's boundedness alone supplies the rest). The other three hypotheses
+    were independently confirmed load-bearing by the same check.
   - chavez_transform_stability: |C[f]| ≤ stability_constant P Q α * L1_norm f a b
-  - Both theorems unconditional on P*Q=0 (zero divisor property not required)
-  - K_Z_realToSed exact formula: pattern invariance formally proved as theorem
+  - K_Z_realToSed: exact closed form of K_Z on the embedded line (not a
+    "pattern invariance" result -- see Scope note)
+
+Scope (corrected 2026-09-09 -- see CORRECTIONS.md C-018):
+  Both theorems above are about chavez_transform_1d, whose integration
+  variable enters ONLY through realToSed x = x . sedBasis 0 -- the e0 scalar
+  channel. Because e0 is the multiplicative identity, P * (x.e0) = x.P for
+  EVERY P, so sedenion multiplication reduces exactly to scalar
+  multiplication on this subspace (K_Z_realToSed makes this literal:
+  K_Z P Q (realToSed x) = 2x^2(||P||^2+||Q||^2), no P,Q product survives).
+  The zero-divisor structure -- the actual subject of the Chavez Transform,
+  and the reason to use a non-associative Cayley-Dickson algebra at all --
+  is invisible on this line and is NOT exercised by anything proved here.
+  "Both theorems unconditional on P*Q=0" is true but is a symptom of this,
+  not a strength: the zero-divisor condition never mattered because the
+  product never appeared. K_Z_realToSed's formula is pattern-independent
+  because the multiplication degenerated, not because distinct Canonical
+  Six patterns were shown equivalent -- "pattern invariance formally proved
+  as theorem" (the previous framing) does not follow from it.
+  What IS proved: a correct, non-trivial, sharp-constant bound on this
+  scalar-channel restriction -- genuinely useful, but a different and much
+  simpler object than "the Chavez Transform...formally verified" as
+  described elsewhere in this repo. A genuine formalization of the full
+  transform needs the integral over an actual multi-dimensional sedenion
+  domain where P.x and x.Q differ, which needs a bound like
+  sed_norm_mul_le (or equivalent) that does not yet exist in this stack.
 
 Axiom footprint (both theorems):
   [propext, Classical.choice, Quot.sound]
@@ -274,16 +311,56 @@ lemma K_bound (P Q : Sed) (α d x : ℝ) (hα : 0 < α) (hd : 0 < d) :
 -- §10  MAIN THEOREMS
 -- ============================================================
 
-/-- **Theorem 1: Convergence.**
-    The Chavez Transform of any bounded integrable function is finite. -/
-theorem chavez_transform_convergence
+/-- `K P Q (realToSed x) α d`, as a function of `x : ℝ`, is continuous.
+    Substitutes the exact 1D formulas (`K_Z_realToSed`, `norm_realToSed_sq`) to
+    reduce to elementary real-analysis continuity: a polynomial times `exp`
+    times an `rpow` with strictly positive base `1 + x^2`, so the rpow's
+    continuity holds regardless of the sign of its exponent `-d/2`. -/
+lemma K_realToSed_continuous (P Q : Sed) (α d : ℝ) :
+    Continuous (fun x : ℝ => K P Q (realToSed x) α d) := by
+  have heq : (fun x : ℝ => K P Q (realToSed x) α d)
+      = fun x => 2 * x ^ 2 * (‖P‖ ^ 2 + ‖Q‖ ^ 2) * Real.exp (-α * x ^ 2)
+          * (1 + x ^ 2) ^ (-d / 2) := by
+    funext x
+    unfold K
+    rw [K_Z_realToSed, norm_realToSed_sq]
+  rw [heq]
+  have hrpow : Continuous (fun x : ℝ => (1 + x ^ 2) ^ (-d / 2)) := by
+    apply Continuous.rpow_const (by fun_prop)
+    intro x; left; positivity
+  fun_prop
+
+/-- **Theorem 1: Convergence (integrability), corrected 2026-09-09.**
+    The Chavez Transform's integrand is genuinely integrable on `(a, b]`
+    whenever `f` is interval-integrable and `α, d > 0` -- this is what "the
+    transform converges" should mean, and it is where the hypotheses
+    actually do work. Replaces `chavez_transform_convergence`, whose
+    conclusion `∃ C, |C[f]| ≤ C` was true unconditionally (see
+    CORRECTIONS.md C-017) and used none of its four hypotheses.
+
+    Proof: `f * K(...)` is dominated a.e. by the integrable majorant
+    `stability_constant P Q α * |f|` (integrable via `h_integrable.norm`,
+    the same expression `chavez_transform_stability` uses for its own
+    dominating function) and is itself a.e.-strongly-measurable (`f` from
+    `h_integrable`, `K(...)` from `K_realToSed_continuous`), so
+    `Integrable.mono'` applies. -/
+theorem chavez_transform_integrable
     (f : ℝ → ℝ) (P Q : Sed) (α d a b : ℝ)
-    (h_bounded    : ∃ M, ∀ x ∈ Set.Ioc a b, |f x| ≤ M)
     (h_integrable : IntervalIntegrable f MeasureTheory.volume a b)
     (h_alpha      : 0 < α)
     (h_d          : 0 < d) :
-    ∃ C : ℝ, |chavez_transform_1d f P Q α d a b| ≤ C :=
-  ⟨_, le_refl _⟩
+    IntegrableOn (fun x => f x * K P Q (realToSed x) α d) (Set.Ioc a b) volume := by
+  unfold IntegrableOn
+  apply Integrable.mono' (g := fun x => stability_constant P Q α * |f x|)
+  · exact (h_integrable.norm.1).const_mul _
+  · exact h_integrable.1.aestronglyMeasurable.mul
+      (K_realToSed_continuous P Q α d).aestronglyMeasurable
+  · filter_upwards [ae_restrict_mem measurableSet_Ioc] with x _
+    rw [Real.norm_eq_abs, abs_mul]
+    have hK_nn := K_nonneg P Q (realToSed x) α d
+    rw [abs_of_nonneg hK_nn]
+    have hKbound := K_bound P Q α d x h_alpha h_d
+    nlinarith [abs_nonneg (f x)]
 
 /-- **Theorem 2: Stability.**
     |C[f]| ≤ stability_constant(P,Q,α) · ‖f‖₁. -/

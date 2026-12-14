@@ -1,5 +1,5 @@
 name = "RequestProject"
-defaultTargets = ["AsymptoticRigidity", "MirrorSymmetry", "MirrorSymmetryHelper", "NoetherDuality", "RHForcingArgument", "UnityConstraint", "UniversalPerimeter", "SymmetryBridge", "PrimeEmbedding", "ZetaIdentification", "RiemannHypothesisProof", "EulerAudit", "EulerProductBridge"]
+defaultTargets = ["AsymptoticRigidity", "MirrorSymmetry", "MirrorSymmetryHelper", "NoetherDuality", "RHForcingArgument", "UnityConstraint", "UniversalPerimeter", "SymmetryBridge", "PrimeEmbedding", "ZetaIdentification", "RiemannHypothesisProof", "EulerProductBridge"]
 
 [[require]]
 name = "mathlib"
@@ -49,10 +49,6 @@ globs = ["ZetaIdentification"]
 [[lean_lib]]
 name = "RiemannHypothesisProof"
 globs = ["RiemannHypothesisProof"]
-
-[[lean_lib]]
-name = "EulerAudit"
-globs = ["EulerAudit"]
 
 [[lean_lib]]
 name = "EulerProductBridge"
