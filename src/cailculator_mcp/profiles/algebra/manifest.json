@@ -1,0 +1,24 @@
+{
+  "name": "algebra",
+  "version": "1.0.0",
+  "scope": "Zero-divisor computing from 16D to 256D in Cayley-Dickson algebras (sedenions to CD256) and positive-signature Clifford algebras Cl(4,0) to Cl(8,0): arithmetic, an exact bilateral zero-divisor check, and an exact search for two-term zero divisors. Computation only: no interpretation of data.",
+  "categories": [
+    "Cayley-Dickson algebras",
+    "Clifford algebras",
+    "Zero divisors"
+  ],
+  "used_theorems": [],
+  "empirical_dependencies": [],
+  "tier": "Official",
+  "gate_suite": "algebra",
+  "documented_uses": [
+    "compute_high_dimensional",
+    "verify_bilateral_oracle",
+    "search_zero_divisors"
+  ],
+  "tools": [
+    "compute_high_dimensional",
+    "verify_bilateral_oracle",
+    "search_zero_divisors"
+  ]
+}

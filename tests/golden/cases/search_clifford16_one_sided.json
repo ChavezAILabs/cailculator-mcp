@@ -1,0 +1,23 @@
+{
+  "id": "search_clifford16_one_sided",
+  "tool": "search_zero_divisors",
+  "args": {
+    "dimension": 16,
+    "framework": "clifford",
+    "bilateral": false,
+    "max_results": 0
+  },
+  "verification": "recorded",
+  "source": "Exact search over Cl(4,0); brute force agrees (test_algebra.py).",
+  "notes": "One-sided (PQ = 0) two-term zero divisors in Cl(4,0); 320 of them are bilateral.",
+  "profile": "algebra",
+  "expected": {
+    "success": true,
+    "count": 640,
+    "distinct_p_index_pairs": 40,
+    "count_pq_zero": 640,
+    "count_bilateral": 320,
+    "count_one_sided_only": 320
+  },
+  "expected_input_hash": "sha256:d719bfae28da23f3a6e8830e1fe92223157abba819d8c05572e6e0e132c43479"
+}

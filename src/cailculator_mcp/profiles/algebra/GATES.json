@@ -1,0 +1,55 @@
+{
+  "profile": "algebra",
+  "profile_version": "1.0.0",
+  "requested_tier": "Official",
+  "gate_suite": "algebra",
+  "all_passed": true,
+  "gates": {
+    "A1": {
+      "passed": true,
+      "max_relative_error": {
+        "cayley-dickson 16D": 9.966307815656113e-17,
+        "cayley-dickson 32D": 2.2483263025706814e-16,
+        "cayley-dickson 64D": 1.693017091349254e-16,
+        "cayley-dickson 128D": 1.3952205630627504e-16,
+        "cayley-dickson 256D": 1.279652201570477e-16,
+        "clifford 16D": 0.0,
+        "clifford 32D": 0.0,
+        "clifford 64D": 0.0,
+        "clifford 128D": 0.0,
+        "clifford 256D": 0.0
+      },
+      "details": [
+        "20 passed, 67 deselected in 14.97s; dense products agree to 2.2e-16 (relative)"
+      ]
+    },
+    "A2": {
+      "passed": true,
+      "cases": 24,
+      "details": [
+        "24 algebra golden cases pass"
+      ]
+    },
+    "A3": {
+      "passed": true,
+      "details": [
+        "25 passed, 62 deselected in 56.40s"
+      ]
+    },
+    "A4": {
+      "passed": true,
+      "details": [
+        "18 passed, 69 deselected in 69.89s (0:01:09)"
+      ]
+    },
+    "A5": {
+      "passed": true,
+      "details": [
+        "24 goldens identical on rerun with profile provenance; 6 passed, 81 deselected in 1.34s"
+      ]
+    }
+  },
+  "golden_suite": "9",
+  "commit": "81901c5",
+  "checked_at": "2026-12-14T02:44:19Z"
+}

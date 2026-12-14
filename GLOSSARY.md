@@ -1,5 +1,7 @@
 # CAILculator Glossary
 
+> **3.0.0 note.** Entries for the Chavez Transform, ZDTP, gateways' domain labels and the Quant Equity, General Data and journalism-3.0.0 projections describe tools and profiles retired in 3.0.0 (CHANGELOG.md). The algebra terms (sedenions, pathions, zero divisors, assessors) still apply.
+
 **Applied Pathological Mathematics™: Reintroducing the structures of the higher dimensions.**
 
 ---

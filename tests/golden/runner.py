@@ -98,6 +98,7 @@ class MCPServer:
         self.cwd = cwd or tempfile.mkdtemp(prefix="cail_golden_cwd_")
         self._owns_cwd = cwd is None
         env = dict(os.environ)
+        env.pop("CAILCULATOR_PROFILE", None)  # goldens run in the plan's default profile
         env.update({
             "PYTHONPATH": str(SRC_DIR) + os.pathsep + env.get("PYTHONPATH", ""),
             "CAILCULATOR_API_KEY": "dev_golden_suite",
@@ -193,27 +194,6 @@ def compare(expected: Any, actual: Any, tolerances: Dict[str, float], path: str 
     return problems
 
 
-def structural_findings(result: Dict[str, Any]) -> List[str]:
-    """Positive structural findings asserted by an analyze_dataset response.
-
-    A response is "flagged as structured" if it asserts a regime shift
-    (classification transitioning/shifting; since 2.2.0 always "not_assessed",
-    kept so a future regime detector is gated the same way) or reports any
-    detected pattern.
-    Measured quantities (convergence score, magnitudes) are not findings.
-    """
-    findings = []
-    regime = result.get("regime", {})
-    if regime.get("classification") in ("transitioning", "shifting"):
-        findings.append(f"regime:{regime['classification']}")
-    analysis = result.get("structural_analysis", {})
-    for p in analysis.get("top_patterns", []):
-        findings.append(f"pattern:{p.get('type')}")
-    if analysis.get("patterns_detected", 0) and not analysis.get("top_patterns"):
-        findings.append(f"patterns_detected:{analysis['patterns_detected']}")
-    return findings
-
-
 def check_case(case: Dict[str, Any], result: Dict[str, Any]) -> List[str]:
     """All problems with `result` for this case (empty list means pass)."""
     problems = compare(case.get("expected", {}), result, case.get("tolerance", {}))
@@ -239,11 +219,6 @@ def check_case(case: Dict[str, Any], result: Dict[str, Any]) -> List[str]:
                 problems.append(f"provenance.profile.name: expected {case['profile']!r}, "
                                 f"got {prof.get('name')!r}")
 
-    if "expected_structural_findings" in case:
-        found = structural_findings(result)
-        if found != case["expected_structural_findings"]:
-            problems.append(f"structural findings: expected {case['expected_structural_findings']}, "
-                            f"got {found}")
     return problems
 
 

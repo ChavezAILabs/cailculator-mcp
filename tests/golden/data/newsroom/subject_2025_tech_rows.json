@@ -1,0 +1,313 @@
+{
+  "meta": {
+    "committee_id": "C90000001",
+    "period": "2025",
+    "source": "OpenFEC Schedule A, fetched 2026-12-10",
+    "rule": "PLAN.md tech/crypto/VC list (reference Test B), whole-word match on employer or name; occupation 'venture'/'crypto'",
+    "individual_rows": 2357,
+    "individual_total": 619394.75,
+    "note": "Aggregated: one entry per matching receipt with amount, matched term and route only. No names, employers or addresses."
+  },
+  "rows": [
+    {
+      "row": 1,
+      "amount": 3500.0,
+      "matched_term": "coinbase",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 2,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 3,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 4,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 5,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 6,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 7,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 8,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 9,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 10,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 11,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 12,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 13,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 14,
+      "amount": 500.0,
+      "matched_term": "netflix",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 15,
+      "amount": 250.0,
+      "matched_term": "google",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 16,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 17,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 18,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 19,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 20,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 21,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 22,
+      "amount": 250.0,
+      "matched_term": "apple",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 23,
+      "amount": 250.0,
+      "matched_term": "circle",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 24,
+      "amount": 250.0,
+      "matched_term": "nvidia",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 25,
+      "amount": 250.0,
+      "matched_term": "oracle",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 26,
+      "amount": 500.0,
+      "matched_term": "apple",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 27,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 28,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 29,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 30,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 31,
+      "amount": 25.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 32,
+      "amount": 10.0,
+      "matched_term": "amazon",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 33,
+      "amount": 250.0,
+      "matched_term": "google",
+      "route": "direct_11AI"
+    },
+    {
+      "row": 34,
+      "amount": 3500.0,
+      "matched_term": "coinbase",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 35,
+      "amount": 600.0,
+      "matched_term": "sv angel",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 36,
+      "amount": 600.0,
+      "matched_term": "sv angel",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 37,
+      "amount": 200.0,
+      "matched_term": "sv angel",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 38,
+      "amount": 200.0,
+      "matched_term": "sv angel",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 39,
+      "amount": 3500.0,
+      "matched_term": "sv angel",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 40,
+      "amount": 3500.0,
+      "matched_term": "electric capital",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 41,
+      "amount": 3500.0,
+      "matched_term": "electric capital",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 42,
+      "amount": 3500.0,
+      "matched_term": "moonpay",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 43,
+      "amount": 3500.0,
+      "matched_term": "moonpay",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 44,
+      "amount": 3500.0,
+      "matched_term": "haun",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 45,
+      "amount": 200.0,
+      "matched_term": "ripple",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 46,
+      "amount": 3500.0,
+      "matched_term": "ripple",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 47,
+      "amount": 1000.0,
+      "matched_term": "dragonfly",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 48,
+      "amount": 3500.0,
+      "matched_term": "paradigm",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 49,
+      "amount": 3500.0,
+      "matched_term": "electric capital",
+      "route": "jfc_memo_15J"
+    },
+    {
+      "row": 50,
+      "amount": 3500.0,
+      "matched_term": "solana",
+      "route": "jfc_memo_15J"
+    }
+  ]
+}

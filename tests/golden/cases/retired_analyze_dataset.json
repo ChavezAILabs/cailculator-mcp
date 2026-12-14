@@ -1,0 +1,19 @@
+{
+  "id": "retired_analyze_dataset",
+  "tool": "analyze_dataset",
+  "args": {
+    "data": [
+      1.0,
+      2.0,
+      3.0
+    ]
+  },
+  "verification": "hand",
+  "source": "CHANGELOG.md 3.0.0: analyze_dataset retired.",
+  "notes": "A retired tool is not listed; a call returns this refusal with provenance.",
+  "expected": {
+    "success": false,
+    "error": "analyze_dataset was retired in CAILculator 3.0.0: it combined pattern checks with the Chavez Transform and ZDTP, both retired: its output has an exact closed form in which the zero-divisor property does not appear, so it measured nothing beyond simple statistics of the input. The algebra profile now covers zero-divisor computing (compute_high_dimensional, verify_bilateral_oracle, search_zero_divisors). See CHANGELOG.md."
+  },
+  "expected_input_hash": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+}

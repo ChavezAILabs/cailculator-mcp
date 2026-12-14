@@ -1,0 +1,22 @@
+{
+  "id": "search_cd16_fix_p_lean_pattern1",
+  "tool": "search_zero_divisors",
+  "args": {
+    "dimension": 16,
+    "fix_p": [
+      1,
+      14,
+      1
+    ]
+  },
+  "verification": "lean",
+  "source": "lean/BilateralCollapse.lean, theorem Pattern1_CD4 (P = e1 + e14, Q = e3 + e12)",
+  "notes": "Everything that annihilates e1 + e14 on both sides; includes the Lean-verified e3 + e12 (checked in test_algebra.py).",
+  "profile": "algebra",
+  "expected": {
+    "success": true,
+    "count": 4,
+    "truncated": false
+  },
+  "expected_input_hash": "sha256:4ca06744617adac197227ac840156b6feacc9cd84c85277560622a5b8f9fccd7"
+}

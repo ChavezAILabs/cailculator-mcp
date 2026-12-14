@@ -1,0 +1,73 @@
+{
+  "id": "search_cd16_bilateral",
+  "tool": "search_zero_divisors",
+  "args": {
+    "dimension": 16,
+    "max_results": 2
+  },
+  "verification": "literature",
+  "source": "de Marrais (2000), 'The 42 Assessors and the Box-Kites They Fly', arXiv:math/0011260: 42 assessors; each of the 84 diagonals zero-divides 4 others.",
+  "notes": "Sedenion two-term bilateral zero divisors. The first two pairs are the classic (e1 + e10)(e4 - e15) and (e1 + e10)(e5 + e14).",
+  "profile": "algebra",
+  "expected": {
+    "success": true,
+    "count": 336,
+    "distinct_p_index_pairs": 42,
+    "returned": 2,
+    "truncated": true,
+    "pairs": [
+      {
+        "P": "e1 + e10",
+        "Q": "e4 - e15",
+        "P_terms": [
+          [
+            1,
+            1
+          ],
+          [
+            10,
+            1
+          ]
+        ],
+        "Q_terms": [
+          [
+            4,
+            1
+          ],
+          [
+            15,
+            -1
+          ]
+        ]
+      },
+      {
+        "P": "e1 + e10",
+        "Q": "e5 + e14",
+        "P_terms": [
+          [
+            1,
+            1
+          ],
+          [
+            10,
+            1
+          ]
+        ],
+        "Q_terms": [
+          [
+            5,
+            1
+          ],
+          [
+            14,
+            1
+          ]
+        ]
+      }
+    ],
+    "count_pq_zero": 336,
+    "count_bilateral": 336,
+    "count_one_sided_only": 0
+  },
+  "expected_input_hash": "sha256:948d5166010c5fe7904c55ca620a8d4ac09a24932828495a1a047035b04770d3"
+}

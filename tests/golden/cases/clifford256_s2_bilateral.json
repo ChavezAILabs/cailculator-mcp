@@ -543,5 +543,6 @@
     "PQ_norm": 0.0,
     "QP_norm": 0.0
   },
-  "expected_input_hash": "sha256:a913c7b63007aaad9c037dcba47adbc5b9f00012c34e8cd63e706a3da345fefb"
+  "expected_input_hash": "sha256:a913c7b63007aaad9c037dcba47adbc5b9f00012c34e8cd63e706a3da345fefb",
+  "profile": "algebra"
 }

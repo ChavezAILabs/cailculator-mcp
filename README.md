@@ -1,111 +1,59 @@
 # CAILculator MCP Server
 
-**High-dimensional mathematical structure analysis for autonomous AI systems**
+**Zero-divisor computing, 16D to 256D, and a newsroom toolkit, for AI agents**
 
 ---
 
-**Applied Pathological Mathematics™** was born from this hypothesis:
+**Applied Pathological Mathematics™** started from a hypothesis: that the "pathological" algebras past the octonions, with their zero divisors and lost associativity, could be put to computational use.
 
-> *Higher-dimensional algebras following the Cayley-Dickson sequence—often dismissed as "pathological"—can be interpreted and exploited for computational advantage.*
+CAILculator 3.0.0 keeps the part of that work that holds up: computing those structures exactly. It is a Model Context Protocol (MCP) server with two profiles.
 
-CAILculator puts that hypothesis to work — a Model Context Protocol (MCP) server that empowers AI agents to analyze and compute within high-dimensional algebraic spaces (16D sedenions to 256D), exposing the Chavez Transform and the Zero Divisor Transmission Protocol (ZDTP) as experimental measurements, with Lean 4 proofs of the gateway zero-divisor identities and of the Chavez Transform's stability bound.
+- The **algebra profile** computes in Cayley-Dickson algebras (sedenions, 16D, through CD256) and positive-signature Clifford algebras Cl(4,0) to Cl(8,0): arithmetic, an exact bilateral zero-divisor check, and an exact search for two-term zero divisors. It is built for students and researchers who want to explore these algebras from an AI assistant. The mathematics of sedenion zero divisors is established (de Marrais's box-kites, Moreno's work); CAILculator makes it easy to compute, it does not claim new results.
+- The **newsroom profile** (`journalism`) is a separate tool set for reporters: structured, reproducible checks on public and private records, with reconciliation, pre-registered comparisons and an audit trail. It uses no multi-dimensional math, and it reports how unusual a result is, never why. See [The Newsroom Profile](#the-newsroom-profile).
+
+**What was retired in 3.0.0, and why.** The Chavez Transform and the Zero Divisor Transmission Protocol (ZDTP), and the tools built on them (`analyze_dataset`, `chavez_transform`, `zdtp_transmit`), were retired: each has an exact closed form in which the zero-divisor property does not appear, so they measured nothing beyond simple statistics of the input. The Quant Equity profile was retired because its premise, that sedenion structure shows leading indicators in price data, was not supported by testing. `general_data`, `developer_v1`, `detect_patterns`, `map_e8_orbit` and `illustrate` went with them. Details and the evidence: [CHANGELOG.md](./CHANGELOG.md), [docs/chavez_transform.md](./docs/chavez_transform.md), [docs/ZDTP_CLOSED_FORM.md](./docs/ZDTP_CLOSED_FORM.md).
+
+---
+
+## The Algebra Profile
+
+| Tool | What it does |
+|---|---|
+| `compute_high_dimensional` | Multiply, add, conjugate and take norms of 16D to 256D elements, in either family (`framework`: `cayley-dickson` or `clifford`). All N coefficients are returned. The Clifford conjugate is reversion composed with grade involution. |
+| `verify_bilateral_oracle` | Is PQ = 0 and QP = 0? Reports both product norms, both relative residuals and each one-sided answer, so a one-sided zero divisor (PQ = 0, QP ≠ 0, common in Clifford algebras) shows as such. `compute_high_dimensional`'s `is_zero_divisor` gives the same answer. |
+| `search_zero_divisors` | Every two-term zero divisor P = e_i ± e_j, Q = e_k ± e_l in an algebra, found exactly from the basis multiplication table (integer signs, no rounding). Every response gives both counts: pairs with PQ = 0, and bilateral pairs (PQ = 0 and QP = 0). A one-sided pair is still a zero divisor; `bilateral` (default true) only chooses which pairs are listed, up to 2,000. Also returns the number of distinct index pairs in P; `fix_p` lists what annihilates one P. |
+
+**Zero, precisely.** A product counts as zero when ‖PQ‖ ≤ 10⁻¹⁵ · ‖P‖ · ‖Q‖. The cutoff is relative, so rescaling P or Q never changes the answer. (Until 3.0.0 it was an absolute 10⁻¹⁵, which called a true Clifford zero divisor with coefficients near 100 "not zero".) Tested on exact zero divisors with coefficients from 10⁻³ to 10³ in every dimension and both families: no misses, and no perturbed or random pair flagged.
+
+**Checked against known results.**
+- The search finds the 42 sedenion "assessors" (index pairs e_i, e_j with i < 8 < j, j ≠ i + 8) of de Marrais, *The 42 Assessors and the Box-Kites They Fly* (2000), with 336 bilateral two-term pairs in all.
+- It finds the Canonical Six gateway pairs, including (e₁ + e₁₄)(e₃ + e₁₂), proved a bilateral zero divisor in Lean 4 ([BilateralCollapse.lean](./lean/BilateralCollapse.lean)).
+- The vectorized search equals a plain brute force over every two-term pair at 16D and 32D, in both families.
+- The basis tables equal the products of two independent implementations (the `hypercomplex` library and CAILculator's Clifford element) on every basis product at 16D and 32D and on dense elements at every dimension.
+
+| Two-term zero divisors | 16D | 32D | 64D | 128D | 256D |
+|---|---|---|---|---|---|
+| Cayley-Dickson (PQ = 0, all bilateral) | 336 | 5,040 | 52,080 | 468,720 | 3,968,496 |
+| Clifford Cl(n,0), PQ = 0 | 640 | 5,632 | 55,296 | 516,096 | 4,423,680 |
+| Clifford Cl(n,0), bilateral | 320 | 3,072 | 27,648 | 258,048 | 2,211,840 |
+
+In Cayley-Dickson algebras every two-term pair with PQ = 0 also has QP = 0; in Clifford algebras about half are one-sided. Only the 16D Cayley-Dickson count is checked against the literature; the others are computed, and cross-checked as above (an independent AI review, working from the code, reproduced the 16D, 32D and 256D figures). In Clifford algebras the scalar 1 is basis index 0, so pairs such as (1 + e₁)(1 − e₁) = 0 are included.
+
+**Scope.** Two-term elements only; linear combinations of the Q's that annihilate the same P are also zero divisors and are not listed separately. Clifford algebras use the positive signature only (every generator squares to +1).
 
 ---
 
 ## Formal Verification
 
-Parts of CAILculator's mathematical foundation are proved in Lean 4. The proofs cover the statements listed below, not the tools' numerical outputs, which are computed in floating point. Two files check finite computations with `native_decide`, which trusts compiled code instead of the Lean kernel; [lean/README.md](./lean/README.md) explains what that means and lists each file's axiom footprint.
+Some statements are proved in Lean 4; the tools compute in floating point (or, for the search, with exact integer signs), and Lean is not called at runtime. [lean/README.md](./lean/README.md) lists each file's axiom footprint; two files use `native_decide`, which trusts compiled code instead of the Lean kernel.
 
-- **[BilateralCollapse.lean](./lean/BilateralCollapse.lean)**: Proves the bilateral zero divisor identity (PQ = 0 ∧ QP = 0) for gateway S1, and the collapse formula, without `native_decide`. The identities for all six gateways are proved in `RHForcingArgument.lean`, by `native_decide`. At runtime, transmissions are gated by a numerical check, not by a Lean call.
-- **[ChavezTransform_genuine.lean](./lean/ChavezTransform_genuine.lean)**: Establishes the stability constant M, guaranteeing transform outputs never exceed theoretical bounds (|C[f]| ≤ M·‖f‖₁).
-- **[e8_weyl_orbit_unification.lean](./lean/e8_weyl_orbit_unification.lean)**: An exploratory result connecting the Canonical Six to E8 lattice structure. The Lean 4 file proves that the five distinct gateway P-vectors have norm² = 2 (consistent with the E8 first shell) and that an antipodal pair is related by a Weyl reflection, both by `native_decide`, and gives evidence (not a proof) that the vectors lie in a single Weyl orbit. This is the most preliminary of CAILculator's formal components and an active area of work; the associated tooling (`map_e8_orbit`) is correspondingly experimental.
----
-
-## The Chavez Transform
-
-The **Chavez Transform** is an integral transform whose kernel is built from sedenion zero divisor pairs: elements whose product is zero although neither factor is. To our knowledge, no earlier integral transform uses zero divisors in its kernel. That novelty of construction is the claim; no property comparable to those of the classical transforms has been shown.
-
-**What the shipped tools compute (2.2.0).** The 1D transform behind the `chavez_transform` tool and `analyze_dataset` has an exact closed form. The series is embedded on a single basis element, so the kernel is the same for every gateway pair of the shipped shape, zero divisor or not, and the output is a fixed, center-weighted sum of the series: T = Σᵢ dataᵢ·wᵢ, with weights that depend only on the series length, α and d. The formally verified property is the stability bound |C[f]| ≤ M·‖f‖₁. No noise-filtering or structure-detecting property has been verified or validated, and the 1D value carries no zero-divisor information. Both values are reported as experimental measurements. The n-dimensional transform, where zero divisors can annihilate part of the kernel, is not exposed by any tool and has not been tested. Details: [docs/chavez_transform.md](./docs/chavez_transform.md).
-
----
-
-## The Zero Divisor Transmission Protocol (ZDTP)
-
-ZDTP lifts a 16D sedenion state into 256D space through each of the six Canonical gateways and compares the resulting magnitudes. The six gateways have three independent K_Z kernel components — S3A and S3B share a Fano intersection origin, as do S4 and S5 — but all six are run independently in transmission, and the convergence score reflects the full spread of their output magnitudes.
-
-> **Closed form (2.2.0).** The outputs reduce exactly to magnitude_256d(k) = √(‖x‖² + 64x₀² + 16sₖ²), where sₖ is a signed sum of four input components, and the convergence score is a function of those six numbers. The zero-divisor property of the gateways does not enter the result: pairs of the same shape that are not zero divisors give the same values. ZDTP outputs are reported as experimental measurements, not structural findings. Derivation and checks: [docs/ZDTP_CLOSED_FORM.md](./docs/ZDTP_CLOSED_FORM.md).
-
-### Transmission Mechanics
-
-Each of the six Canonical Gateway Pairs is a verified bilateral zero divisor in the Cayley-Dickson algebra: two sedenion elements P and Q satisfying both PQ = 0 and QP = 0. Computed (not formally proved): S2 is also bilateral in the Clifford framework at 16D–256D, the only gateway that is. Before any transmission begins, the oracle reconfirms this property numerically at 10⁻¹⁵ precision.
-
-The transmission step is the four-factor interaction sum:
-
-```text
-interaction = Px + xQ + Qx + xP
-```
-
-where x is the 16D input. Because Cayley-Dickson algebras are quadratic (uv + vu = −2⟨u, v⟩ for pure imaginary u, v), this sum simplifies to 2x₀(P+Q) − 2⟨P+Q, x⟩e₀: only the input's real part and one signed four-term sum survive. The result is appended to, not substituted for, the original input. The 16D input occupies the first 16 components of the output state unchanged.
-
-This append-and-expand pattern repeats recursively: 16D → 32D → 64D → 128D → 256D. At each stage the original 16D gateway pair is zero-padded into the current dimension and the interaction is appended (the upper-half interaction term is identically zero). The original 16D state is always recoverable as the first 16 components of any higher-dimensional output.
-
-### Convergence Scoring
-
-A single transmission through one gateway produces a 256D state. The full cascade runs the same 16D input through all six gateways and compares the resulting 256D magnitudes. The convergence score is:
-
-```text
-score = 1 − std / mean   (over the six gateway output magnitudes)
-```
-
-| Score | Stability | Interpretation |
-|-------|-----------|----------------|
-| > 0.8 | HIGH | Structure propagates uniformly across all six pathways |
-| 0.5–0.8 | MODERATE | Detectable structural variation across gateways |
-| < 0.5 | LOW | Structural asymmetry or regime shift in the input data |
-
-> **Since 2.2.0 the tools no longer report these levels as verdicts.** `stability_level`
-> and `regime.classification` are `"not_assessed"`. On 200 seeded null series the score
-> fell in 0.54–0.65, the same range as every structured series tested (including a 50%
-> step break), so the bands above did not separate structure from noise. The score itself
-> is still reported. See `docs/EVALUATION_CONTRACT.md`.
-
-By the closed form, the six magnitudes differ only through the six signed four-term sums sₖ. Similar magnitudes mean those sums are similar in size; different magnitudes mean they are not. That is a statement about four-component sums of the input, not about structure in the data.
-
-### Formal Verification Basis
-
-The six gateway pairs are proved bilateral zero divisors in Lean 4: S1 in `BilateralCollapse.lean` (kernel-checked), and all six in `RHForcingArgument.lean` (by `native_decide`). Those proofs were run once, offline. The verified coordinates are hardcoded as constants in the engine with the Lean file as their attribution source. At runtime, the oracle independently reconfirms the bilateral property numerically before each transmission — not as a Lean call, but as a 10⁻¹⁵-precision arithmetic gate.
-
-For S1, `bilateral_collapse` additionally proves the exact formula (aP + bQ)(bP + cQ) = −2b(a+c), a real scalar, for products of two elements of the pair's span with matched cross-coefficient b; `scalar_channel` is its existence form. It does not cover arbitrary pairs of linear combinations.
-
-The Lean proof is the mathematical guarantee that these six pairs are valid gateways; the runtime oracle is the numerical lock that enforces it.
-
----
-
-## Why "Pathological" Means "Powerful"
-
-Beyond the 8D Octonions, algebras following the Cayley-Dickson construction lose traditional properties like associativity and division algebra structure. The working hypothesis of Applied Pathological Mathematics is that these "pathologies" could be useful features for AI research:
-
-- **Non-associativity**: could encode order-dependence and context-sensitivity directly into the algebraic operation.
-- **Zero Divisors**: could mark branching structures and bifurcation points in high-dimensional representations.
-- **Structural invariants**: might expose structure in data that simpler methods miss.
-
-These are hypotheses, not results. So far, the tested cases have not supported them: the shipped Chavez and ZDTP values reduce to closed forms that do not use the zero-divisor property (above), and our own pre-registered tests on real campaign-finance data (internal, 2026) found no information in zero-divisor quantities beyond plain statistics. CAILculator is a tool for testing such hypotheses, with controls.
-
----
-
-## Deep-Dive Documentation
-
-Extended theoretical frameworks and protocol specifications for researchers:
-
-- **[Chavez Transform Explainer](./docs/chavez_transform.md)**: The historical context, zero divisor kernel, the 1D closed form, stability bound, scalar channel theorem, formal verification chain, and research applications across RHI, finance, and journalism.
-- **[ZDTP Protocol Specification](./docs/zdtp_protocol.md)**: The Zero Divisor Transmission Protocol in full — Cayley-Dickson tower mechanics, four-factor interaction, recursive 16D→256D expansion, convergence scoring, and the Lean-to-runtime verification pipeline. Read with **[ZDTP_CLOSED_FORM.md](./docs/ZDTP_CLOSED_FORM.md)**, which derives what the outputs reduce to.
-- **[Project Glossary](./GLOSSARY.md)**: Definitive terminology for high-dimensional algebraic structures (sedenions, pathions, and higher-dimensional algebras) and their domain projections in journalism and quantitative finance.
+- **[BilateralCollapse.lean](./lean/BilateralCollapse.lean)**: proves that the gateway pair S1, (e₁ + e₁₄, e₃ + e₁₂), is a bilateral zero divisor in the sedenions, without `native_decide`. The golden suite checks the tools against it.
+- The other Lean files (the Chavez Transform's stability bound, the E8 exploration) concern retired tools and are kept as a record.
 
 ---
 
 ### Python Environment
-- **Required:** Python 3.10, 3.11, 3.12, or 3.13 (64-bit).
-- **Incompatible:** Python 3.14+ (pending `numba` support) and all 32-bit versions.
+- **Required:** Python 3.10 to 3.13, 64-bit (tested on 3.13).
 
 ### Supported Operating Systems
 - **Windows 10/11**
@@ -118,9 +66,9 @@ Extended theoretical frameworks and protocol specifications for researchers:
 
 CAILculator requires a valid API key for tool execution.
 
-1. **Visit the Portal**: Access the [CAILculator API Portal](https://cailculator-mcp-production.up.railway.app/) to review subscription tiers (Individual, Journalist, Academic, Commercial, and Quantitative Finance).
+1. **Visit the Portal**: Access the [CAILculator API Portal](https://cailculator-mcp-production.up.railway.app/) for the plans: Academic (the algebra profile, by the semester), Journalist (the newsroom profile, monthly), and Commercial and Enterprise (custom servers).
 2. **Request Access**: Email **[paul@chavezailabs.com](mailto:paul@chavezailabs.com)**. Keys are typically issued within 24 hours.
-3. **Enterprise/Research**: For custom profile development or large-scale research collaborations, include project details in your request.
+3. **Commercial and Enterprise**: a custom MCP server built for your organization's data, the way the newsroom profile was built for reporters. Include project details in your request.
 
 ---
 
@@ -130,7 +78,7 @@ CAILculator requires a valid API key for tool execution.
 ```bash
 pip install cailculator-mcp
 ```
-*This will download several hundred MB of scientific computing dependencies (`numpy`, `scipy`, `numba`).*
+*Dependencies: `numpy`, `hypercomplex`, `matplotlib` (newsroom charts) and `openpyxl` (Excel files).*
 
 ### 2. Configure Your MCP Client
 
@@ -179,52 +127,65 @@ To leverage larger context windows, run the server locally over HTTP:
 
 ---
 
-## Specialized Profiles
+## Profiles
 
-The **Profile Manager** projects universal algebraic patterns into domain-specific intelligence:
+Each session runs in one profile, which decides the tools it lists. Set it with `CAILCULATOR_PROFILE` in your MCP client's config; without it, your plan's default applies (`journalism` on the Journalist plan, `algebra` otherwise). A profile your plan does not include is refused, and so is a retired one, with the reason.
 
-- **Journalism Profile**: Reports measured structural quantities for public-records data. Since 3.0.0 it gives no verdicts (`measured_only`).
-- **Quant Equity Profile**: Reports measured structural quantities and standard technical indicators for OHLCV price data. Since 2.2.0 the regime verdict is withheld (`not_assessed`).
+- **`algebra`** (1.0.0): the algebra tools above. Academic plan; also Commercial and Enterprise.
+- **`journalism`** (4.0.0, the newsroom profile): the newsroom tools below. Journalist plan; also Commercial and Enterprise.
 
-The RHI (Riemann Hypothesis Investigation) profile was removed in 2.2.0. The RH research
-described in the docs continues, using the general tools.
+`get_version` and `list_domain_profiles` are available in both. On a plan with both profiles, one install can appear as two servers in a client:
+
+```json
+{
+  "mcpServers": {
+    "cailculator-algebra":  {"command": "cailculator-mcp", "env": {"CAILCULATOR_API_KEY": "your_key", "CAILCULATOR_PROFILE": "algebra"}},
+    "cailculator-newsroom": {"command": "cailculator-mcp", "env": {"CAILCULATOR_API_KEY": "your_key", "CAILCULATOR_PROFILE": "journalism"}}
+  }
+}
+```
+
+Retired profiles: `general_data`, `quant_equity` and `developer_v1` (3.0.0), and RHI (2.2.0).
 
 ---
 
-## Available Tools
+## The Newsroom Profile
 
-CAILculator computes natively across two fundamentally different algebraic frameworks — non-associative **Cayley-Dickson** and associative **Clifford (Geometric)** — at dimensions from 16D to 256D. Most mathematical software commits to one framework. CAILculator runs the same computation in both and shows where they disagree. For example, computed (not formally proved): S2 is the only Canonical Six gateway that is bilateral in both frameworks. With `verify_bilateral_oracle`'s `framework` argument you can reproduce this directly.
+Structured, reproducible checks on campaign-finance records (federal, state, county and city) and other tabular data, with comparisons, tests and an audit trail. It reports how unusual a result is, never why: nothing it returns claims cause, intent or wrongdoing, and every figure that names a person or organization is a lead to check against the original record.
 
-### High-Precision Research
-- **`chavez_transform`** *(experimental)*: 1D Chavez Transform of a series. Returns a fixed center-weighted sum of the series (closed form above) and the verified stability bound. Not a structure detector.
-- **`detect_patterns`**: Multi-stage pipeline identifying linear, geometric, Fibonacci, and complex symmetry patterns.
-- **`verify_bilateral_oracle`**: Exact bilateral zero-divisor check (PQ = 0 ∧ QP = 0) at 10⁻¹⁵ precision, runnable in either the non-associative **Cayley-Dickson** or associative **Clifford** framework via the `framework` argument. Running both shows where the frameworks differ: computed, S2 is the only Canonical Six gateway bilateral in both, while the others (e.g. S1) are bilateral in Cayley-Dickson but one-sided in Clifford (‖QP‖ = 2√2). Returns the residual ‖PQ‖ and ‖QP‖ norms.
-- **`map_e8_orbit`** *(experimental)*: Projects a vector onto E8 first-shell Weyl orbits. Currently maps the first 8 coordinates (the octonion half) only — 16D inputs with support in e₈–e₁₅ have that half dropped, so a full-16D vector can report as off-shell. Under active development.
-- **`compute_high_dimensional`**: Direct sedenion algebra operations (multiply, add, conjugate, norm, zero divisor classification) extended into 32D–256D spaces.
+**How a check runs**
 
-### Analysis & Visualization
-- **`analyze_dataset`**: Pattern detection, the 1D Chavez value and the ZDTP full cascade in a single call. Returns top patterns, the convergence score and per-gateway magnitudes; the Chavez and ZDTP values are experimental measurements with closed forms (above). The regime classification is withheld (`not_assessed`) until a detector passes a validation gate. Accepts a close-price list or OHLCV dict. Minimum 16 data points.
-- **`zdtp_transmit`** *(experimental)*: Lifts a 16D input through one or all six Canonical gateways (S1, S2, S3A, S3B, S4, S5) to 256D. Outputs have the closed form above.
-- **`list_domain_profiles`**: Lists the available domain profiles (Quant Equity, Journalism, General Data, Developer) and how to request a custom one.
-- **`illustrate`**: Generate mathematical visualizations (bar charts, heatmaps, multi-panel plots) saved as high-fidelity PNG files.
-- **`get_version`**: Verify engine status and formal verification metadata.
+1. **Look and load.** `preview_file` shows a local file's columns and codes (never names or addresses) so you can declare a schema; `load_dataset` loads it, or pulls a federal committee from the FEC. Exports that cover many filers can be split into one dataset per filer, and amended filings keep only their latest version.
+2. **Reconcile.** `reconcile` checks that the rows add up to the filer's own published totals (FEC data is reconciled automatically). A gap holds back headline findings until it is explained.
+3. **Register a plan.** `register_plan` fixes the measures, record types, peer set and alpha before you look. It is hashed and locked; anything outside it is labeled exploratory.
+4. **Measure and compare.** `concentration`, `timing_profile`, `confound_check`, `peer_percentile`, `permutation_test` and `sensitivity_check`, plus `chart` for standard charts with their data tables.
+   **Watch for names.** `name_watch` checks loaded records against your newsroom's watchlist (officials, executives, local figures), or with `direction: "reverse"` searches every federal committee's FEC receipts for each name ("where has this person given?"). Each match is labeled strong, name only or possible, with links to the filing. A match is a lead to check: two people can share a name. `top_donors` lists a dataset's largest donors (at most 200). The watchlist is a CSV with columns `name`, `aliases` (separated by `;`), `employer`, `city`, `state` and `notes`.
+5. **Write it up.** `methods_note` writes a plain account from the audit log: data and hashes, reconciliation, planned and exploratory results, alpha, caveats.
 
-> **Additional financial tools** (`regime_detection`, `load_market_data`, `batch_analyze_market`) are implemented as standalone modules and will be wired into a future release.
+**What "unusual" means.** Against peers, a result is unusual only if the exact rank test, p = (1 + peers at or beyond the subject) / (n + 1), is at or below the plan's alpha (adjusted for the number of tests). Percentile lines such as "above the 90th percentile" are shown as descriptive only: by chance they flag about 1 subject in 8. Every formula, its independent check and the null calibration are in [docs/FORMULAS.md](./docs/FORMULAS.md).
+
+**Sources.** Local CSV, TSV, JSON and XLSX files (state, county and city exports or any table), and the FEC's OpenFEC API (set `FEC_API_KEY`; `DEMO_KEY` works, slowly). FEC data is typed by record type, so contributions and transfers are never mixed, and donor shares behind joint-fundraising transfers are reported alongside the transfers, never added to them.
+
+**Privacy, plainly.** Files are read where they are and are not uploaded by CAILculator, and private datasets return aggregates only. CAILculator's own server receives only your API key, to check your plan; no data, names or results are sent to it. FEC data comes from the FEC's API (api.open.fec.gov), and a reverse `name_watch` sends each watchlist name and alias to that API as a search; to keep a name off the network, use the forward search on data you have loaded. Your AI assistant receives whatever a tool returns, including donor names, so "runs locally" does not mean the assistant never sees results. Plans and the audit log are kept on your machine (`CAILCULATOR_NEWSROOM_DIR`, default `~/.cailculator/newsroom`); dataset rows, donor names and watchlists are not written there (a watchlist is logged only as a hash), and loaded data is held in memory until the server stops.
+
+**FEC data.** Federal law (52 U.S.C. 30111(a)(4)) bars using individual contributors' names and addresses from FEC filings to solicit contributions or for commercial purposes. The FEC adapter shows contributors' names, city, state, employer and occupation so reporters can spot newsworthy donors; it never keeps street addresses, phone numbers or email addresses, and cuts ZIP codes to 5 digits. Set `include_individual_names` to false to drop names. State and local rules vary.
+
+**Corrections** to the newsroom profile's methods or outputs are listed in [CORRECTIONS.md](./CORRECTIONS.md).
 
 ---
 
 ## Technical Specifications
 
-- **Arithmetic**: 64-bit floating point (numpy). Rounding error grows with dimension; products agree with exact values to about 10⁻¹⁵ at 16D and about 10⁻¹⁴ at 64D.
-- **Zero divisor thresholds**: `verify_bilateral_oracle`, `compute_high_dimensional`'s `is_zero_divisor` and the transmission gate all require ‖PQ‖ and ‖QP‖ below 10⁻¹⁵. This is a classification threshold, not a precision guarantee (see `docs/EVALUATION_CONTRACT.md`).
-- **Research Citation**: Grounded in systematic computational enumeration published at Zenodo: [10.5281/zenodo.17402495](https://doi.org/10.5281/zenodo.17402495).
-- **Core Libraries**: `numpy` and `scipy`.
+- **Arithmetic**: 64-bit floating point (numpy) for `compute_high_dimensional` and `verify_bilateral_oracle`; exact integer basis signs for `search_zero_divisors`. Cayley-Dickson products come from the `hypercomplex` library; a 256D product takes about 0.8 s.
+- **Zero test**: ‖PQ‖ ≤ 10⁻¹⁵ · ‖P‖ · ‖Q‖ (see above and `docs/EVALUATION_CONTRACT.md`).
+- **Provenance**: every response carries a provenance block: server version, algorithm, framework, Clifford signature, dimension, threshold, profile and an input hash ([docs/PROVENANCE.md](./docs/PROVENANCE.md)).
+- **Research citation**: systematic computational enumeration published at Zenodo: [10.5281/zenodo.17402495](https://doi.org/10.5281/zenodo.17402495).
 
 ---
 
 ## Glossary & Terminology
 
-To support rigorous cross-disciplinary collaboration, we maintain a definitive **[Project Glossary](./GLOSSARY.md)** establishing terminology for high-dimensional algebraic structures (sedenions, pathions, and higher-dimensional algebras) and their domain projections in journalism and quantitative finance.
+The **[Project Glossary](./GLOSSARY.md)** defines the terms used for high-dimensional algebras (sedenions, pathions and beyond). Some entries describe retired tools and profiles.
 
 ---
 

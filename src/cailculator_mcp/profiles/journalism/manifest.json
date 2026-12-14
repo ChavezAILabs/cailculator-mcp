@@ -1,24 +1,59 @@
 {
   "name": "journalism",
-  "version": "3.0.0",
-  "scope": "Investigative Reporting & Data Journalism",
+  "version": "4.0.0",
+  "scope": "Newsroom: plain, reproducible checks on public and private records (campaign finance at federal, state, county and city levels, and other tabular data), with reconciliation to published totals, pre-registered plans, peer comparisons and an audit trail. Reports how unusual a result is, never why.",
   "categories": [
-    "Politics",
-    "Public Health",
-    "Poverty"
+    "Campaign finance",
+    "Public records",
+    "Local government"
   ],
-  "used_theorems": [
-    "ChavezTransform_genuine",
-    "BilateralCollapse"
-  ],
+  "used_theorems": [],
   "empirical_dependencies": [],
   "tier": "Official",
+  "gate_suite": "newsroom",
   "documented_uses": [
-    "analyze_dataset",
-    "zdtp_transmit"
+    "list_sources",
+    "preview_file",
+    "load_dataset",
+    "data_quality",
+    "reconcile",
+    "resolve_entity",
+    "name_watch",
+    "top_donors",
+    "register_plan",
+    "peer_percentile",
+    "concentration",
+    "timing_profile",
+    "permutation_test",
+    "confound_check",
+    "methods_note",
+    "sensitivity_check",
+    "chart"
   ],
   "output_policy": {
     "verdicts": "measured_only",
-    "reason": "No journalism-specific interpretation has passed a validation gate; outputs report measured quantities only."
+    "reason": "Results are measured, compared against stated peers, or tested against a registered alpha. Nothing states cause, intent or wrongdoing; 'unusual' comes only from the exact rank test (docs/FORMULAS.md)."
+  },
+  "tools": [
+    "list_sources",
+    "preview_file",
+    "load_dataset",
+    "data_quality",
+    "reconcile",
+    "resolve_entity",
+    "name_watch",
+    "top_donors",
+    "register_plan",
+    "peer_percentile",
+    "concentration",
+    "timing_profile",
+    "permutation_test",
+    "confound_check",
+    "methods_note",
+    "sensitivity_check",
+    "chart"
+  ],
+  "retired": {
+    "3.0.0": "analyze_dataset and zdtp_transmit under this profile were retired in CAILculator 3.0.0 (decision D3)."
   }
 }

@@ -2,6 +2,314 @@
 
 All notable changes to the CAILculator MCP Server will be documented in this file.
 
+## [3.0.0] - unreleased (release pending approval)
+
+A major release that narrows CAILculator to what holds up. Two profiles remain: the
+**algebra profile** (zero-divisor computing, 16D to 256D, in Cayley-Dickson and Clifford
+algebras) and the **newsroom profile** (journalism 4.0.0: plain, reproducible statistics
+for reporters). Everything built on the Chavez Transform and ZDTP is retired, and so is the
+Quant Equity profile. Prices drop to $10 (decision by Paul, 2026-12-11).
+
+### Retired (breaking)
+- **Tools:** `chavez_transform`, `zdtp_transmit`, `analyze_dataset`, `detect_patterns`,
+  `map_e8_orbit` and `illustrate`. They are no longer listed; a call returns a refusal
+  that says why (`tools.RETIRED_TOOLS`).
+  - Chavez Transform and ZDTP: each has an exact closed form in which the zero-divisor
+    property does not appear (docs/chavez_transform.md, docs/ZDTP_CLOSED_FORM.md), so they
+    measured nothing beyond simple statistics of the input. `analyze_dataset` combined them.
+  - `detect_patterns`: general sequence checks, not zero-divisor computing; its G2 and E8
+    checks were never validated. `map_e8_orbit`: experimental, and projected only the first
+    8 components of its input. `illustrate`: general plotting, outside the algebra scope
+    (the newsroom profile has its own `chart`).
+- **Profiles:** `quant_equity` (its premise, that sedenion structure shows leading
+  indicators in price data, was not supported by testing), `general_data` (it ran
+  `analyze_dataset`) and `developer_v1` (a template for the ZDTP tools). Asking for one with
+  `CAILCULATOR_PROFILE` is refused with the reason. Journalism 3.0.0's behavior was retired
+  earlier in this release (decision D3).
+- **Plans:** the three quant plans (no subscribers). A key on a retired plan gets the
+  lowest plan's access.
+- **Code removed:** `core/chavez_transform.py`, `core/stability.py`,
+  `core/extended_structures.py`, `zdtp/`, `e8/`, `patterns.py`, `regime_detection.py`,
+  `batch_processor.py`, `transforms.py`, `visualizations.py`, `data_loaders.py`,
+  `weyl_orbit_experiment.py`, `clifford_algebras_standard_lib_backup.py`, the profile
+  mappers and translators (including journalism's, Phase 6), and the
+  `ProfileManager.get_mapper/get_translator/get_gateway_labels` plumbing.
+- **Dependencies dropped:** scipy, pandas, pandas-ta, networkx, clifford; the `premium`
+  and `web` extras. Remaining: numpy, hypercomplex, matplotlib, openpyxl (plus mcp,
+  pydantic, httpx, python-dotenv).
+
+### Added — algebra profile 1.0.0 (gate suite: algebra)
+- **`search_zero_divisors`** (new): every two-term zero divisor P = e_i ± e_j,
+  Q = e_k ± e_l in a 16D to 256D Cayley-Dickson or Clifford algebra, found exactly from the
+  basis multiplication table (`core/zero_divisors.py`, integer signs, no rounding). Returns
+  both counts every time (`count_pq_zero`: PQ = 0; `count_bilateral`: PQ = 0 and QP = 0;
+  `count_one_sided_only`), distinct index pairs in P, and up to 2,000 pairs; `bilateral`
+  (default true) only chooses which pairs are listed, and `fix_p` restricts P. Reporting
+  both counts follows an AI review of the code (Open Math OS, 2026-12-11): a one-sided pair is still a zero
+  divisor, and a bilateral-only count halves the Clifford answer (640 vs 320 at 16D). The
+  same review reproduced the counts it checked (16D, 32D, 256D) and proved the search criterion complete for any ±1
+  sign table in Lean (to be added to `lean/` after release). Checked: the 42 sedenion assessors of de Marrais (2000) and 336 bilateral pairs;
+  the Lean-verified Canonical Six; equal to a brute force at 16D and 32D in both families.
+- **`compute_high_dimensional` gains Clifford** (`framework: "clifford"`): multiply, add,
+  Clifford conjugate (reversion with grade involution), norm, is_zero_divisor.
+- **Profiles have tool lists:** the algebra profile lists its three tools (plus
+  `get_version`, `list_domain_profiles`); it never sees newsroom tools, and the newsroom
+  profile never sees algebra tools.
+
+### Changed — the zero test is relative (algorithm versions bumped)
+- Zero now means ‖PQ‖ ≤ 1e-15 · ‖P‖ · ‖Q‖, in `verify_bilateral_oracle` and
+  `compute_high_dimensional`'s `is_zero_divisor` (same function). The absolute 1e-15 test
+  called a true zero divisor "not zero" when its coefficients were large: (1 + u)(1 − u) = 0
+  in Cl(8,0), scaled by 100, left 6.8e-13. Worst relative residual on exact zero divisors,
+  16D to 256D, coefficients 1e-3 to 1e3: 2.9e-16. Responses add `PQ_relative`,
+  `QP_relative` and `threshold_rule`; `provenance.tolerance` states the rule.
+  `bilateral_oracle.<fw>/2`, `cayley_dickson.is_zero_divisor/3`, `clifford.is_zero_divisor/3`.
+- Zero inputs are refused (a zero divisor is nonzero), as are lengths other than 16, 32, 64,
+  128 and 256. The unverified warning about a nonzero real part in 16D inputs is removed,
+  and so is the `bivector_pure` sedenion-to-Clifford mapping.
+- `compute_high_dimensional` responses no longer carry the `precision: "10^-15"` label.
+- Fixed: importing `cailculator_mcp.hypercomplex` before `cailculator_mcp.core` failed
+  with a circular import.
+
+### Changed — plans and pricing (auth server; deploys with a push to `main`)
+- Plans: Academic (the semester plan) = algebra, $10 every six months; Journalist =
+  newsroom only, $10 a month; Commercial and Enterprise = custom MCP servers by contact
+  (both profiles in the package). Individual stays as the fallback plan but is not sold.
+  Request limits unchanged: Academic 75,000 and Journalist 50,000 a month (the counter
+  resets every 30 days, so a semester subscriber gets the monthly allowance throughout).
+- Checkout sells only Academic and Journalist. **The new Stripe prices do not exist yet:**
+  until their IDs are set (`_LIVE_PRICES` in `auth_server/main.py`, or
+  `STRIPE_PRICE_ID_ACADEMIC` / `STRIPE_PRICE_ID_JOURNALIST`), checkout for that plan
+  answers 503 rather than charging an old price. Old price IDs and the quant prices are
+  removed from the code.
+- Landing page rewritten: zero-divisor computing for the algebra profile, the newsroom
+  profile, custom servers, and the new prices ("AI should be cheap"). The "treats them as
+  signal" claim, the Chavez/ZDTP/quant content and the student-discount note are gone.
+- `auth_server/tests/check_auth.py`: Academic checkout, 503 for a plan without a price,
+  400 for plans no longer sold (71/71 pass).
+
+### Fixed — newsroom statistics (AI review of the code by Open Math OS, DeepSeek V4.1 Flash (High), 2026-12-11)
+- **Permutation test (F-PERM-1) studentized.** The raw mean difference is not valid when
+  the groups' spreads differ: a smaller, noisier group against a larger pool (20 vs 5, sd
+  1 vs 3) rejected a true null 27% of the time at α = 0.05 (reproduced: 25.7%). The
+  statistic is now Welch's t. It is exact when both groups have the same distribution and
+  approximate otherwise: 5.2% to 6.1% measured with 10 to 20 values per group. The test
+  now decides only when each group has at least 10 values; smaller groups get p as a
+  description (claim level `compared`). Results carry `direction`, `mean_difference`,
+  `sd_a`, `sd_b` and a `validity` note. `statistic: "mean_difference"` is withdrawn.
+  Permutations are generated in vectorized blocks, so p-values differ from earlier builds
+  for the same seed.
+- **HHI (F-HHI-1) withheld when a source is negative.** [1000, −900] gave 181, reported
+  as 1,810,000 points. `hhi.value` and `hhi.points` are now `null` with the reason.
+- **Sensitivity agreement (F-SENS-1).** Decisions now carry their direction, so "null
+  rejected, A higher" no longer agrees with "null rejected, B higher". Alternatives that
+  fail count as not agreeing (reported in `failed`), instead of being dropped from the
+  denominator. The `undefined` field is replaced by `failed`.
+- **Rank test that cannot flag.** With n peers the smallest p is 1/(n + 1), so at
+  α = 0.01 with 31 peers nothing can ever be flagged. `rank_test` now reports `can_flag`
+  and `min_p_value`, with a note giving the peers needed, and `register_plan` warns before
+  any data is seen. (The two-test, 31-peer test-vehicle plan could never flag at α = 0.05
+  either: 39 peers would be needed after the adjustment.)
+- **Gate N3 rule.** A flag passes if its measured false-positive rate is not significantly
+  above 5% (rate ≤ 5% + 2 standard errors), not "rate ≤ 5%": a test exact at 5% measures
+  above 5% about half the time. The permutation test is calibrated on 2,000 nulls, and the
+  unequal-spread rate is reported in the gate record, not gated (accepted as disclosed, Paul, 2026-12-11).
+- **Docs.** FORMULAS.md: the rank test's validity bound (machine-checked in Lean; the proof produced with AI assistance,
+  to be added), "unusual" as a rank statement rather than an effect size, the percentile's
+  behavior under ties, the unequal-spread table. The reference-committee paragraph is
+  removed from FORMULAS.md and the officeholder's name from code comments: the committee was
+  a test vehicle, and naming an officeholder in public files was out of scope (spec §9).
+
+### Fixed — newsroom statistics, second and third reviews (2026-12-11)
+- **Every share withheld when a source is negative (F-CONC-1).** Withholding only the HHI
+  left the top-source share at 10.0 ("1000%") for [1000, −900], and that value fed peer
+  comparisons. The top share, top-k shares, per-source shares and HHI are now all `null`
+  on that condition; the top source's dollars are still reported, and shares of a
+  published denominator still use them.
+- **Sensitivity agreement undefined when the rank test cannot flag.** A comparison with
+  `can_flag: false` reported "not unusual" for every alternative, so agreement came out
+  1.0 for a test that could never fire. It now makes no decision and agreement is `null`.
+- **Disclosed rate corrected.** At the 10-per-group minimum the permutation test runs at
+  about 6% to 7% (up to about 7.5%) when spreads differ, not "5.6% to 6.1%". The `validity`
+  text, code comment and FORMULAS.md now say so. Accepted as disclosed (Paul).
+- `alpha` outside (0, 1) and `test_count` below 1 are refused instead of dividing by zero.
+  `can_flag` is computed as `min_p_value <= alpha`, the same comparison as "unusual", and
+  `min_peers_to_flag` matches the exact criterion at every α from 0.001 to 0.999.
+- Welch's t is computed in one function for single groups and permutation blocks.
+- Gate N3: the rank-test rows use 2,000 nulls (at 400 the gate could not tell 5% from 7%),
+  and the gate record states each row's pass threshold.
+- The reviews also confirmed: Welch's t (to 4e-16 against an independent implementation),
+  the permutation sampler (χ² over every ordering up to 6 values), the 2-standard-error
+  gate rule, and that the rank-test fields match the Lean theorems exactly.
+
+### Changed — newsroom test fixtures de-identified (2026-12-13)
+- The committees in the newsroom fixtures were picked at random as a test vehicle. So that no
+  public file names an officeholder or suggests one was singled out, committee and candidate
+  IDs, committee names, filing links, file numbers and FEC row IDs are now placeholders
+  (`tests/golden/data/newsroom/deidentify.py`; the map to the real IDs stays outside the
+  repository). Amounts, dates and record types are unchanged, so every expected value is the
+  same. Fixture and test names no longer carry the officeholder's name.
+
+### Added — FEC donor names and name watch (2026-12-13; docs/devnotes/dev_brief_fec_donor_names_2026-12-13.md)
+- FEC adapter 1.1.0: individual contributors' names are kept by default
+  (`include_individual_names: false` drops them), city is kept, and ZIP codes are cut to 5
+  digits on fetch, so ZIP+4 is never stored or hashed. Street address, phone and email are
+  never fetched. Every FEC load carries the 52 U.S.C. 30111(a)(4) anti-solicitation notice.
+  FEC content hashes change for filings with ZIP+4.
+- `name_watch` (F-ENT-3): finds records that name someone on a newsroom's watchlist (inline
+  or a local CSV). Each match is labeled `strong`, `name_only` or `possible`, lists what
+  matched and links to the filed page; sorted by label, amount, then quarter-end timing.
+  Returns only matching records, at most 200; the audit log keeps a hash of the watchlist,
+  not the names.
+- `name_watch` reverse (`direction: "reverse"`, min_date, max_date): searches every federal
+  committee's itemized receipts on OpenFEC for each watchlist name, labels matches the same
+  way, and groups them by recipient committee. At most 200 names a call and 10 pages of 100
+  rows per name and two-year period; cut-offs are reported, and a note warns that conduit
+  gifts (ActBlue, WinRed) can appear twice.
+- `top_donors` (F-TOP-1): a dataset's largest donors by net dollars over the given record
+  types, with rows, largest gift, dates, share and filed-page links; at most 200. Sources
+  without an ID are grouped by name. Refuses private datasets.
+- Watchlist CSV format: columns `name`, `aliases` (separated by `;`), `employer`, `city`,
+  `state`, `notes`.
+- README "Privacy, plainly" now says what leaves the machine: only the API key goes to
+  CAILculator's server; FEC queries (and, in a reverse name watch, each watchlist name) go to
+  the FEC's API; tool results, donor names included, go to the AI assistant. A test checks that
+  no donor name is written to the newsroom workspace.
+
+### Changed — journalism profile 3.0.0 → 4.0.0 (gate suite: newsroom)
+- New manifest: the seventeen newsroom tools, `gate_suite: "newsroom"` (gates N1–N5: claims,
+  goldens, null calibration, determinism, provenance), no theorems or empirical
+  dependencies.
+
+### Gates
+- The 2.x "standard" suite (G1–G5) is retired with `analyze_dataset`, which its null
+  series ran through. Suites now: **algebra** A1–A5 (A1 independent recomputation of
+  products against the `hypercomplex` library and the Clifford element, A2 goldens, A3
+  known results, A4 zero-test calibration, A5 determinism and provenance; tests in
+  `tests/golden/test_algebra.py`) and **newsroom** N1–N5. A manifest without a known suite
+  can never be Official.
+- `scripts/release_gate.py` treats changes to `core/`, `newsroom/`, `plans.py`,
+  `docs/FORMULAS.md` and `tests/golden/test_algebra.py` as making gate records stale.
+
+### Golden suite 6 → 9
+- Removed with their tools and profiles: every `chavez_*`, `detect_patterns_*`,
+  `developer_v1_*`, `general_data_*` (including the 12 edge cases moved there earlier in
+  this release), `illustrate_*`, `map_e8_*`, `quant_equity_*` and `journalism_*` case, the
+  journalism null and politics cases, the datasets they used, and the analyze_dataset
+  determinism, stability and Chavez reversal tests.
+- Re-pinned: the input hashes of the `compute_high_dimensional` cases, whose normalized
+  inputs now include `framework`. Expected values unchanged. All algebra cases now carry
+  `profile: "algebra"`; `cd64_zd_negative_signflip*` are the negative controls.
+- Added: `search_cd16_bilateral` (literature: de Marrais's 42 assessors),
+  `search_cd16_fix_p_lean_pattern1` (Lean), `search_cd256_count`,
+  `search_clifford16_bilateral`, `search_clifford16_one_sided` (recorded, cross-checked by
+  brute force), `oracle_clifford16_scaled_bilateral` (hand) and `retired_analyze_dataset`
+  (hand).
+- The search cases also expect `count_pq_zero`, `count_bilateral` and `count_one_sided_only`
+  (suite v9); their inputs and input hashes are unchanged.
+- `get_version` expects 3.0.0. The newsroom profile's tests are `tests/golden/test_newsroom_*.py`.
+- During this release the first newsroom gate run failed N2 (no test called
+  `list_sources`); a test now does.
+
+### Docs
+- README rewritten around the two profiles, with what was retired and why.
+  EVALUATION_CONTRACT, PROVENANCE and RELEASE_CHECKLIST updated; chavez_transform.md,
+  zdtp_protocol.md, ZDTP_CLOSED_FORM.md and GLOSSARY.md marked as records of retired work.
+  `CORRECTIONS.md`: the newsroom profile's append-only corrections register.
+
+### Development notes (newsroom spec v2, Phases 1–4)
+Kept for the record. Where they describe `general_data`, `quant_equity` or plan defaults,
+the sections above supersede them.
+
+Newsroom profile spec v2, Phase 1: profiles can select tool sets. No change for
+existing profiles, which have no `tools` list and keep every tool.
+
+### Added
+- `CAILCULATOR_PROFILE` sets the session's active profile. Unset, it is the plan's
+  default (`journalism` for the journalist plan, `quant_equity` for quant plans,
+  `general_data` otherwise). A profile the plan does not include is refused with the
+  usual upgrade message; an unknown profile name is refused as unknown.
+- A profile manifest may carry a `tools` list. The session then lists and accepts only
+  those tools, plus `get_version` and `list_domain_profiles`. Other tools return an
+  error naming the active profile and how to switch.
+- `tools/list` (and the HTTP `/mcp/manifest`) now validates the API key to learn the
+  plan. `/validate` does not count toward usage. Without a valid key, the listing
+  follows `CAILCULATOR_PROFILE` alone, or lists every tool.
+- An omitted `profile` argument on `analyze_dataset` and `zdtp_transmit` now takes the
+  active profile (identical to the plan default unless `CAILCULATOR_PROFILE` is set).
+- Empty `cailculator_mcp.newsroom` package, with tests that it imports none of the
+  multi-dimensional math (source scan and a clean-interpreter import check).
+
+Newsroom spec v2, Phase 2: the scrutiny library (not yet exposed as MCP tools).
+
+### Added
+- `cailculator_mcp.newsroom`: shares with named denominators, peer percentile and an
+  exact peer rank test, concentration (top-k shares, HHI), quarter-end timing, bursts
+  and round amounts, a seeded permutation test with Bonferroni-adjusted α, confound
+  breakdowns in dollars, reconciliation against published summaries, data-quality
+  accounting, and ID-based entity lookup and identity checks. Every result names its
+  formula, claim level and what it does not claim; empty results say what was searched.
+- `docs/FORMULAS.md`: every formula, its independent recomputation (largest error
+  2.2e-16) and the null calibration. The 90th-percentile line fires on 12.5% of null
+  subjects, so it is reported as descriptive; "unusual" comes from the rank test
+  (3.75% false positives on real-data nulls).
+- Golden fixtures from public FEC data (`tests/golden/data/newsroom/`, with the script
+  that rebuilds them): 2025 report summaries and line-12 rows for a peer set of 32
+  Senate principal committees, with names removed from individual-donor memo rows.
+
+Newsroom spec v2, Phase 3: the newsroom tools.
+
+### Added
+- Twelve tools, visible only in the journalism profile (its manifest now lists them):
+  `list_sources`, `load_dataset` (local CSV/JSON/XLSX with a declared schema),
+  `data_quality`, `reconcile`, `resolve_entity`, `register_plan`, `peer_percentile`,
+  `concentration`, `timing_profile`, `permutation_test`, `confound_check` and
+  `methods_note`. A journalism session no longer lists the math tools or `illustrate`
+  (decisions D2, D9); math profiles never list the newsroom tools (D6).
+- Pre-registration: plans are hashed and locked in a workspace
+  (`CAILCULATOR_NEWSROOM_DIR`, default `~/.cailculator/newsroom`); calls outside a plan
+  are logged as exploratory; reconciliation gaps withhold headline findings; the methods
+  note is built from the audit log. Dataset rows stay in memory and are not written there.
+- Aggregate-only mode for files loaded as private: source IDs and names are not returned.
+- Provenance: newsroom responses carry a `newsroom` block (dataset, plan and peer-set
+  hashes, seed, adapter, reconciliation status). See `docs/PROVENANCE.md`.
+
+- `sensitivity_check`: reruns a peer comparison, permutation test or plain measure under
+  alternative choices (argument overrides, leave one peer out, other seeds) and reports
+  how often the result agrees (F-SENS-1), as one audit-log entry.
+- `chart` (decision D9: the profile's own charts, not `illustrate`): peer comparison
+  (ranked dots, subject highlighted, peer median), concentration, timing (quarter-end
+  windows shaded) and confound (share of dollars beside share of rows; the category that
+  leads by count is always shown). Each returns a PNG, the plotted data as a table and a
+  text description; private datasets show source ranks, not names.
+
+Newsroom spec v2, Phase 4: adapters.
+
+### Added
+- `fec_api` adapter (`load_dataset` with `source: "fec_api"`): a federal committee's itemized
+  receipts and report summaries from OpenFEC. Form 3 lines 11AI, 11B, 11C and 12 are typed
+  (individual, party, other_committee, transfer_authorized) and reconciled to the reports
+  automatically when the dates match report boundaries; other forms and lines are typed by
+  form and line and left unmapped. Joint-fundraising look-through links donor memo rows to
+  the transfer they itemize and lists shares whose transfer is outside the period. Results
+  link to the filed page images. Individual names and addresses are not kept unless asked
+  for (52 U.S.C. 30111(a)(4) notice). `committee_ids` and `line_numbers` load peer sets.
+- `preview_file`: columns, kinds, counts, and values of code-like columns only, to build a
+  schema from. Name, address and ID columns never show values.
+- Local files (state, county and city exports): TSV and delimiter detection, Windows-1252
+  fallback, Excel serial dates, a row filter, an amendment rule (latest version per filing
+  kept, the rest counted as superseded), `split_by` (one dataset per filer), and misspelled
+  schema columns reported with the file's real columns.
+
+### Fixed
+- Data quality: an amended row that reuses the replaced row's ID was excluded as a
+  duplicate. Superseded rows are now set aside before the duplicate check.
+
+### Changed
+- The journalism profile's `tools` list means `analyze_dataset` and `zdtp_transmit` are not
+  callable in a journalism session (and, since the version bump above, not with
+  `profile: "journalism"` from any session).
+
 ## [2.2.1] - 2026-10-27
 
 Documentation-only release: the package description on PyPI. No code or output changes.

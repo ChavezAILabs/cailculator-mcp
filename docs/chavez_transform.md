@@ -1,5 +1,7 @@
 # The Chavez Transform
 
+> **Retired in CAILculator 3.0.0.** The Chavez Transform (the `chavez_transform` tool and the transform inside `analyze_dataset`) is no longer shipped. It was retired because its outputs have an exact closed form in which the zero-divisor property does not appear (see [ZDTP_CLOSED_FORM.md](./ZDTP_CLOSED_FORM.md) and the 1D closed form below), so it measured nothing beyond simple statistics of the input. This page is kept as a record; the code is in git history before 3.0.0. CHANGELOG.md has the details.
+
 **A formally verified integral transform grounded in zero divisor algebra**
 
 ---

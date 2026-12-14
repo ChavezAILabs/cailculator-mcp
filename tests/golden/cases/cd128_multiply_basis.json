@@ -267,7 +267,7 @@
   },
   "verification": "recorded",
   "source": "live output 2026-09-24",
-  "notes": "e1 x e10 in 128D: a single signed basis element at index 1 XOR 10 = 11. Pins the sign convention of the hypercomplex library.",
+  "notes": "e1 x e10 in 128D: a single signed basis element at index 1 XOR 10 = 11. Pins the sign convention of the hypercomplex library. Input hash re-pinned in 3.0.0: the hashed inputs now include the framework.",
   "record_keys": [
     "success",
     "result"
@@ -405,6 +405,7 @@
       0.0
     ]
   },
-  "expected_input_hash": "sha256:a90ca2097c1914548afd5115ca16d4381ff846468c9d1e24f05740cf4eb4a477",
-  "tolerance": {}
+  "expected_input_hash": "sha256:4c4ba569358a1fcc3429312be80fb2cb3d05e27cc56ad93f1e03a49c825b3adc",
+  "tolerance": {},
+  "profile": "algebra"
 }

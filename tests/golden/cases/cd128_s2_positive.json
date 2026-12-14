@@ -267,7 +267,7 @@
   },
   "verification": "recorded",
   "source": "AIEX-531 / AIEX-532 (KSJ) record bilateral status at 256D in both frameworks; entries not retrieved in this session (ksj MCP server failed to connect), so this case stays 'recorded' until someone checks the values against those entries.",
-  "notes": "S2 = (e3 + e12) x (e5 + e10) zero-padded to 128D. Independently cross-checked 2026-09-24 against a from-scratch Cayley-Dickson table (scratch audit, not committed).",
+  "notes": "S2 = (e3 + e12) x (e5 + e10) zero-padded to 128D. Independently cross-checked 2026-09-24 against a from-scratch Cayley-Dickson table (scratch audit, not committed). Input hash re-pinned in 3.0.0: the hashed inputs now include the framework.",
   "agreement_group": "cd128_s2",
   "record_keys": [
     "success",
@@ -285,5 +285,6 @@
     "PQ_norm": 0.0,
     "QP_norm": 0.0
   },
-  "expected_input_hash": "sha256:789e1952e8702f8708839870d56cd005dbb325b5a7e978331c381d80488f280b"
+  "expected_input_hash": "sha256:5a6dd26526d8c43d3809484f460bef28d3befed72aa1b615c0f7d77d21d1fb40",
+  "profile": "algebra"
 }

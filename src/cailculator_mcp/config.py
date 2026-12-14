@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # Auth server endpoint
     auth_endpoint: str = "https://cailculator-mcp-production.up.railway.app/validate"
 
+    # Active domain profile for this session (CAILCULATOR_PROFILE). Empty means the
+    # plan's default profile. A profile whose manifest has a "tools" list limits the
+    # session to those tools (see plans.py).
+    profile: str = ""
+
     # Development/testing flags
     enable_dev_mode: bool = False
     enable_offline_fallback: bool = False  # Fail closed by default; set True for local dev

@@ -52,6 +52,10 @@ logger = logging.getLogger(__name__)
 MAX_RESPONSE_SIZE = 900_000
 
 
+class ProfileSelectionError(Exception):
+    """CAILCULATOR_PROFILE names a profile that does not exist."""
+
+
 class MCPServer:
     """
     MCP (Model Context Protocol) Server for CAILculator
@@ -111,6 +115,12 @@ class MCPServer:
                 "result": result
             }
             
+        except (PermissionError, ProfileSelectionError) as e:
+            # Active profile not allowed by the plan, or unknown: the session cannot
+            # run in that profile. Report it plainly rather than as an internal error.
+            logger.error(f"Profile selection refused: {e}")
+            return self._error_response(request_id, -32001, str(e))
+
         except Exception as e:
             logger.error(f"Error handling request: {e}", exc_info=True)
             return self._error_response(
@@ -135,18 +145,43 @@ class MCPServer:
             }
         }
     
+    async def _listing_profile(self):
+        """Active profile for tools/list.
+
+        Listing happens before any tool call, so the plan is looked up here
+        (/validate does not count toward usage). If the key is missing or cannot be
+        validated, the plan is unknown: the listing then follows CAILCULATOR_PROFILE
+        alone, or shows every tool, and the call itself is refused later as usual.
+        """
+        from .plans import normalize_plan, resolve_active_profile
+        plan = None
+        api_key = self.settings.api_key
+        if api_key:
+            try:
+                ok, _, plan = await get_auth().validate_api_key(api_key)
+                plan = normalize_plan(plan) if ok else None
+            except Exception as e:
+                logger.warning(f"Could not validate key for tools/list: {e}")
+                plan = None
+        try:
+            return resolve_active_profile(plan, self.settings.profile)
+        except ValueError as e:
+            raise ProfileSelectionError(str(e)) from e
+
     async def handle_list_tools(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Handle tools/list request - return available tools.
+        Handle tools/list request - return the tools the active profile allows.
 
         Returns:
             Dict with 'tools' array
         """
-        tools = get_tools()
-        logger.info(f"Listing {len(tools.TOOLS_DEFINITIONS)} available tools")
+        from .plans import tool_visible
+        profile = await self._listing_profile()
+        tools = [t for t in get_tools().TOOLS_DEFINITIONS if tool_visible(t["name"], profile)]
+        logger.info(f"Listing {len(tools)} tools (active profile: {profile or 'none'})")
 
         return {
-            "tools": tools.TOOLS_DEFINITIONS
+            "tools": tools
         }
     
     async def handle_call_tool(self, params: Dict[str, Any]) -> Dict[str, Any]:
@@ -194,9 +229,20 @@ class MCPServer:
                 "isError": True
             }
         
+        # Resolve the session's active profile (CAILCULATOR_PROFILE or the plan default)
+        from .plans import normalize_plan, resolve_active_profile
+        try:
+            profile = resolve_active_profile(normalize_plan(plan), self.settings.profile)
+        except (PermissionError, ValueError) as e:
+            logger.error(f"Profile selection refused: {e}")
+            return {
+                "content": [{"type": "text", "text": json.dumps({"error": str(e)})}],
+                "isError": True
+            }
+
         # Execute the tool
         try:
-            result = await get_tools().call_tool(tool_name, arguments, plan=plan)
+            result = await get_tools().call_tool(tool_name, arguments, plan=plan, profile=profile)
             
             # Extract image data if present
             image_data = result.pop("image_data", None)
@@ -385,8 +431,11 @@ async def run_http_server(host: str = "0.0.0.0", port: int = 8080):
 
         This endpoint is required by Gemini CLI and other HTTP MCP clients.
         """
-        tools = get_tools()
         from cailculator_mcp import __version__
+        try:
+            tools = (await server.handle_list_tools({}))["tools"]
+        except (PermissionError, ProfileSelectionError) as e:
+            return web.json_response({"error": str(e)}, status=403)
         manifest = {
             "protocolVersion": "2024-11-05",
             "serverInfo": {
@@ -396,7 +445,7 @@ async def run_http_server(host: str = "0.0.0.0", port: int = 8080):
             "capabilities": {
                 "tools": {}
             },
-            "tools": tools.TOOLS_DEFINITIONS
+            "tools": tools
         }
         return web.json_response(manifest)
 

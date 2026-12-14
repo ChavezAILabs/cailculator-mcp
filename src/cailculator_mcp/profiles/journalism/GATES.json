@@ -1,51 +1,103 @@
 {
   "profile": "journalism",
-  "profile_version": "3.0.0",
+  "profile_version": "4.0.0",
   "requested_tier": "Official",
+  "gate_suite": "newsroom",
   "all_passed": true,
   "gates": {
-    "G1": {
+    "N1": {
       "passed": true,
+      "formulas_documented": [
+        "F-CONC-1",
+        "F-CONF-1",
+        "F-DQ-1",
+        "F-ENT-1",
+        "F-ENT-2",
+        "F-ENT-3",
+        "F-HHI-1",
+        "F-PCT-1",
+        "F-PCT-2",
+        "F-PERM-1",
+        "F-REC-1",
+        "F-SENS-1",
+        "F-SHARE-1",
+        "F-TIME-1",
+        "F-TIME-2",
+        "F-TIME-3",
+        "F-TOP-1"
+      ],
+      "max_relative_error": {
+        "F-CONC-1": 2.220446049250313e-16,
+        "F-CONF-1": 0.0,
+        "F-HHI-1": 0.0,
+        "F-PCT-1": 0.0,
+        "F-PCT-2": 0.0,
+        "F-PERM-1": 0.0,
+        "F-PERM-1 statistic": 4.15882917018192e-16,
+        "F-REC-1": 0.0,
+        "F-SHARE-1": 0.0,
+        "F-TIME-1": 0.0,
+        "F-TIME-2": 0.0,
+        "F-TIME-3": 0.0,
+        "F-TOP-1": 2.5392130676648484e-16
+      },
       "details": [
-        "all claims and theorems traceable"
+        "17 formulas documented; recomputation max error 4.2e-16"
       ]
     },
-    "G2": {
+    "N2": {
       "passed": true,
-      "cases": 22,
+      "tests": "100 passed in 34.36s",
       "details": [
-        "all profile goldens pass"
+        "every tool covered; 100 passed in 34.36s"
       ]
     },
-    "G3": {
+    "N3": {
       "passed": true,
-      "false_positive_rate": 0.0,
-      "null_series_run": 200,
-      "null_series_planned": 200,
-      "flagged": 0,
-      "stopped_early": false,
-      "finding_counts": {},
+      "null_series_run": 2000,
+      "trials": {
+        "peer rank test, real leave-one-out": 2000,
+        "90th-percentile line, real leave-one-out": 2000,
+        "peer rank test, synthetic": 2000,
+        "90th-percentile line, synthetic": 2000,
+        "permutation test (alpha 0.05)": 2000,
+        "permutation test, unequal spreads 20 vs 10, sd 1:3 (approximate; reported)": 2000
+      },
+      "rule": "measured rate <= 5% + 2 standard errors (not significantly above the ceiling)",
+      "false_positive_rate": 0.0425,
+      "rates": {
+        "peer rank test, real leave-one-out": 0.029,
+        "90th-percentile line, real leave-one-out": 0.113,
+        "peer rank test, synthetic": 0.0335,
+        "90th-percentile line, synthetic": 0.13,
+        "permutation test (alpha 0.05)": 0.0425,
+        "permutation test, unequal spreads 20 vs 10, sd 1:3 (approximate; reported)": 0.052
+      },
       "details": [
-        "0/200 null series flagged as structured (0.0%); ceiling 5%"
+        "peer rank test, real leave-one-out: 2.90% (2000 nulls; pass at or below 5.97%)",
+        "peer rank test, synthetic: 3.35% (2000 nulls; pass at or below 5.97%)",
+        "permutation test (alpha 0.05): 4.25% (2000 nulls; pass at or below 5.97%)",
+        "90th-percentile line is descriptive only (decision D10): 11.30%, 13.00%",
+        "reported, not held to 5%: permutation test, unequal spreads 20 vs 10, sd 1:3 (approximate; reported): 5.20%"
       ]
     },
-    "G4": {
+    "N4": {
       "passed": true,
       "details": [
-        "2 case(s) identical on rerun"
+        "3 passed, 75 deselected in 9.34s"
       ]
     },
-    "G5": {
+    "N5": {
       "passed": true,
       "details": [
-        "22 response(s) carry name, version, tier"
+        "profile journalism 4.0.0 on responses; 2 passed, 22 deselected in 2.69s"
       ]
     }
   },
-  "false_positive_rate": 0.0,
-  "null_series": 200,
+  "false_positive_rate": 0.0425,
+  "null_series": 2000,
   "fp_ceiling": 0.05,
-  "golden_suite": "5",
-  "commit": "4d77176",
-  "checked_at": "2026-10-27T20:20:53Z"
+  "golden_suite": "9",
+  "commit": "81901c5+dirty",
+  "checked_at": "2026-12-14T02:45:23Z"
 }

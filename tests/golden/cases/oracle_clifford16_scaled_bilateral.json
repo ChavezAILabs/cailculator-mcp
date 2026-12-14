@@ -1,0 +1,56 @@
+{
+  "id": "oracle_clifford16_scaled_bilateral",
+  "tool": "verify_bilateral_oracle",
+  "args": {
+    "P": [
+      100.0,
+      100.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Q": [
+      100.0,
+      -100.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "framework": "clifford"
+  },
+  "verification": "hand",
+  "source": "(1 + e1)(1 - e1) = 1 - e1^2 = 0 in Cl(4,0) (e1^2 = +1); scaled by 100 each.",
+  "notes": "(1 + e1) and (1 - e1) commute, so the pair is bilateral. Scaled inputs: the relative zero test gives the same answer at any scale.",
+  "profile": "algebra",
+  "expected": {
+    "success": true,
+    "is_bilateral_zero_divisor": true,
+    "is_zero_PQ": true,
+    "is_zero_QP": true,
+    "PQ_norm": 0.0,
+    "QP_norm": 0.0
+  },
+  "expected_input_hash": "sha256:69f6d093897e6b902025e7d2a3596756bccd960fc8575bd9c094509e9b8f4e15"
+}

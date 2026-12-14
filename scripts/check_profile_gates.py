@@ -1,34 +1,36 @@
 """
-Profile gate check (Job 3C). Writes src/cailculator_mcp/profiles/<name>/GATES.json.
+Profile gate check. Writes src/cailculator_mcp/profiles/<name>/GATES.json.
 
-    python scripts/check_profile_gates.py                 # all non-Template profiles
-    python scripts/check_profile_gates.py journalism rhi  # selected profiles
-    options: --nulls 200  --workers 4  --stop-early
+    python scripts/check_profile_gates.py                  # all non-Template profiles
+    python scripts/check_profile_gates.py algebra          # selected profiles
 
-Gates a profile must pass to load as Official:
-  G1 Claims       every empirical dependency cites an AIEX entry / DOI / URL AND states the
-                  controls in that record ("controls" field); every used theorem is a Lean
-                  file under lean/ with no `sorry`/`admit` (static check; Lean is not compiled)
-  G2 Goldens      >=1 golden case per documented use plus >=1 null control, all passing
-                  in-process (a known_failure case counts as failing)
-  G3 Nulls        on >=200 seeded null series run through analyze_dataset with this profile,
-                  the fraction flagged as structured is <= 5% (FP ceiling confirmed by Paul
-                  2026-09-22). "Flagged" = runner.structural_findings() non-empty.
-  G4 Determinism  one golden per documented use, run twice, identical output
-  G5 Provenance   responses carry profile name, version (matching the manifest) and tier
+Each manifest names its gate suite (profiles/gates.py):
 
-Runs in-process against this checkout. Slow: analyze_dataset takes ~35 s per call, so a
-full G3 run is ~200 calls per profile (use --workers). --stop-early ends G3 as soon as the
-ceiling is certain to be exceeded; the record then says so.
+  algebra (algebra 1.0.0), tests in tests/golden/test_algebra.py and the golden cases:
+    A1 Recomputation  the exact basis tables equal the libraries' products (every basis
+                      product at 16D and 32D, dense elements at every dimension), and the
+                      Clifford and Cayley-Dickson axioms hold; largest relative error recorded
+    A2 Goldens        every documented tool has a golden case under this profile, a negative
+                      control exists, and every algebra golden passes
+    A3 Known results  Lean-verified Canonical Six found by the search; the sedenion count
+                      matches de Marrais (42 assessors); the search equals a brute force at
+                      16D and 32D; found pairs are zero divisors in the libraries
+    A4 Calibration    the relative zero test finds exact zero divisors at every scale and
+                      dimension (no false negatives) and flags no perturbed or random pair
+                      (no false positives)
+    A5 Determinism and provenance
+
+  newsroom (journalism 4.0.0): N1-N5, see newsroom_gates below.
+
+The 2.x "standard" suite (G1-G5) retired in 3.0.0 with analyze_dataset, which its null
+series ran through.
 """
 
 import argparse
 import json
 import logging
-import math
 import re
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,9 +39,7 @@ sys.path.insert(0, str(REPO / "tests" / "golden"))
 import runner  # noqa: E402  (also puts src/ on sys.path)
 
 PROFILES_DIR = REPO / "src" / "cailculator_mcp" / "profiles"
-LEAN_DIR = REPO / "lean"
 FP_CEILING = 0.05
-REFERENCE_RE = re.compile(r"^(AIEX-\d+|doi:\S+|10\.\d{4,}/\S+|https?://\S+)$", re.IGNORECASE)
 
 
 def _quiet():
@@ -48,191 +48,210 @@ def _quiet():
     warnings.filterwarnings("ignore")
 
 
-def _run(task):
-    tool, args = task
-    return runner.run_inprocess(tool, args)
+# --- Algebra suite (algebra 1.0.0): A1-A5 ---------------------------------------------
+
+ALGEBRA_TESTS = "tests/golden/test_algebra.py"
 
 
-# --- G1 ---
+def algebra_gates(name, manifest):
+    import importlib
 
-def gate_g1(manifest):
-    problems = []
-    for theorem in manifest.get("used_theorems", []):
-        path = LEAN_DIR / f"{theorem}.lean"
-        if not path.exists():
-            problems.append(f"theorem {theorem}: no lean/{theorem}.lean")
-            continue
-        code = re.sub(r"--.*", "", path.read_text(encoding="utf-8"))
-        code = re.sub(r"/-.*?-/", "", code, flags=re.DOTALL)
-        holes = len(re.findall(r"\b(sorry|admit)\b", code))
-        if holes:
-            problems.append(f"theorem {theorem}: {holes} sorry/admit in lean/{theorem}.lean")
-    for dep in manifest.get("empirical_dependencies", []):
-        ref = str(dep.get("reference", ""))
-        if not REFERENCE_RE.match(ref):
-            problems.append(f"claim {dep.get('claim')!r}: reference {ref!r} is not a reproducible "
-                            "test record (need an AIEX entry, DOI, or URL)")
-        elif not dep.get("controls"):
-            problems.append(f"claim {dep.get('claim')!r}: {ref} cited, but the manifest does not state "
-                            "the controls in that record (add a 'controls' field once confirmed)")
-    return {"passed": not problems, "details": problems or ["all claims and theorems traceable"]}
+    # A1: run the table tests in-process so the largest error can be recorded.
+    mod = importlib.import_module("test_algebra")
+    mod.MAX_ERR.clear()
+    ok, summary = _pytest(ALGEBRA_TESTS, "-k", "tables")
+    problems = [] if ok else [f"table tests fail: {summary}"]
+    from cailculator_mcp.core import zero_divisors as zd
+    for fw in zd.FRAMEWORKS:
+        for d in zd.DIMENSIONS:
+            mod.test_tables_match_library_on_dense_elements(fw, d)
+    worst = max(mod.MAX_ERR.values())
+    a1 = {"passed": not problems, "max_relative_error": dict(mod.MAX_ERR),
+          "details": problems or [f"{summary}; dense products agree to {worst:.1e} (relative)"]}
 
-
-# --- G2 / G4 / G5 ---
-
-def profile_cases(name):
-    return [c for c in runner.load_cases() if c.get("profile") == name]
-
-
-def gate_g2_g4_g5(name, manifest, pool):
-    cases = profile_cases(name)
-    uses = manifest.get("documented_uses", [])
-    problems = []
-    for use in uses:
-        if not any(c["tool"] == use for c in cases):
-            problems.append(f"no golden case for documented use {use!r}")
+    # A2: a golden case per documented tool, a negative control, all algebra goldens pass.
+    cases = [c for c in runner.load_cases() if c.get("profile") == name]
+    problems = [f"no golden case for {t}" for t in manifest.get("documented_uses", [])
+                if not any(c["tool"] == t for c in cases)]
     if not any(c.get("null_control") for c in cases):
-        problems.append("no null-control golden case")
-
-    results = list(pool.map(_run, [(c["tool"], c["resolved_args"]) for c in cases]))
-    for case, result in zip(cases, results):
-        issues = runner.check_case(case, result)
+        problems.append("no negative-control golden case")
+    results = {c["id"]: runner.run_inprocess(c["tool"], c["resolved_args"]) for c in cases}
+    for c in cases:
+        issues = runner.check_case(c, results[c["id"]])
         if issues:
-            problems.append(f"{case['id']} fails: {issues[0]}" + (" (known failure)" if case.get("known_failure") else ""))
-        elif case.get("known_failure"):
-            problems.append(f"{case['id']} is marked known_failure but passes; review the marker")
-    g2 = {"passed": not problems, "cases": len(cases), "details": problems or ["all profile goldens pass"]}
+            problems.append(f"{c['id']} fails: {issues[0]}")
+    a2 = {"passed": not problems, "cases": len(cases),
+          "details": problems or [f"{len(cases)} algebra golden cases pass"]}
 
-    # G4: rerun the first successful case for each documented use
-    det_problems, reruns = [], []
-    for use in uses:
-        for case, first in zip(cases, results):
-            if case["tool"] == use and first.get("success"):
-                reruns.append((case, first))
-                break
-    seconds = list(pool.map(_run, [(c["tool"], c["resolved_args"]) for c, _ in reruns]))
-    for (case, first), second in zip(reruns, seconds):
-        if runner.strip_volatile(first) != runner.strip_volatile(second):
-            det_problems.append(f"{case['id']}: output differs between two identical runs")
-    if not reruns:
-        det_problems.append("no successful case to rerun")
-    g4 = {"passed": not det_problems, "details": det_problems or [f"{len(reruns)} case(s) identical on rerun"]}
+    ok, summary = _pytest(ALGEBRA_TESTS, "-k", "known")
+    a3 = {"passed": ok, "details": [summary]}
+    ok, summary = _pytest(ALGEBRA_TESTS, "-k", "calibration")
+    a4 = {"passed": ok, "details": [summary]}
 
-    # G5: provenance on every profile response
-    prov_problems = []
-    for case, result in zip(cases, results):
-        prof = (result.get("provenance") or {}).get("profile") or {}
+    # A5: goldens identical on rerun, provenance names the profile; plus the pytest checks.
+    problems = []
+    for c in cases:
+        again = runner.run_inprocess(c["tool"], c["resolved_args"])
+        if runner.strip_volatile(again) != runner.strip_volatile(results[c["id"]]):
+            problems.append(f"{c['id']}: output differs between two identical runs")
+        prof = (results[c["id"]].get("provenance") or {}).get("profile") or {}
         if prof.get("name") != name or prof.get("version") != manifest.get("version") or not prof.get("tier"):
-            prov_problems.append(f"{case['id']}: provenance.profile = {prof}")
-    g5 = {"passed": bool(cases) and not prov_problems,
-          "details": prov_problems or [f"{len(cases)} response(s) carry name, version, tier"]}
-    return g2, g4, g5
+            problems.append(f"{c['id']}: provenance.profile = {prof}")
+    ok, summary = _pytest(ALGEBRA_TESTS, "-k", "deterministic or provenance")
+    if not ok:
+        problems.append(f"determinism/provenance tests fail: {summary}")
+    a5 = {"passed": not problems,
+          "details": problems or [f"{len(cases)} goldens identical on rerun with profile provenance; {summary}"]}
+    return {"A1": a1, "A2": a2, "A3": a3, "A4": a4, "A5": a5}
 
 
-# --- G3 ---
-
-def null_series(n):
-    """Deterministic null set: half iid noise at realistic levels, half shuffled real-shaped series."""
-    import numpy as np
-    bases = [json.loads((runner.DATA_DIR / f).read_text(encoding="utf-8")) for f in (
-        "journalism_politics_contributions.json", "journalism_public_health_violations.json",
-        "journalism_poverty_snap_enrollment.json", "quant_prices_gbm.json")]
-    out = []
-    for i in range(n):
-        rng = np.random.default_rng(10_000 + i)
-        if i % 2 == 0:
-            level = rng.uniform(10, 1000)
-            out.append([round(float(v), 4) for v in rng.normal(level, level * rng.uniform(0.02, 0.2), size=48)])
-        else:
-            base = list(bases[(i // 2) % len(bases)])
-            rng.shuffle(base)
-            out.append(base)
-    return out
-
-
-def gate_g3(name, pool, n_nulls, stop_early):
-    series = null_series(n_nulls)
-    allowed = math.floor(FP_CEILING * n_nulls)
-    flagged, run, kinds = 0, 0, {}
-    batch = max(4, pool._max_workers * 2)
-    for start in range(0, n_nulls, batch):
-        chunk = series[start:start + batch]
-        results = pool.map(_run, [("analyze_dataset", {"data": s, "profile": name}) for s in chunk])
-        for res in results:
-            run += 1
-            if not res.get("success"):
-                flagged += 1  # a crash on a null is not a clean negative
-                kinds["error"] = kinds.get("error", 0) + 1
-                continue
-            findings = runner.structural_findings(res)
-            if findings:
-                flagged += 1
-                for f in findings:
-                    kinds[f] = kinds.get(f, 0) + 1
-        if stop_early and flagged > allowed:
-            break
-    rate = flagged / run
-    return {
-        "passed": run == n_nulls and rate <= FP_CEILING,
-        "false_positive_rate": rate,
-        "null_series_run": run,
-        "null_series_planned": n_nulls,
-        "flagged": flagged,
-        "stopped_early": run < n_nulls,
-        "finding_counts": dict(sorted(kinds.items(), key=lambda kv: -kv[1])),
-        "details": [f"{flagged}/{run} null series flagged as structured ({rate:.1%}); ceiling {FP_CEILING:.0%}"
-                    + (" — stopped early once the ceiling was certain to be exceeded" if run < n_nulls else "")],
+def _write(name, manifest, suite_name, gates, extra):
+    record = {
+        "profile": name, "profile_version": manifest.get("version"),
+        "requested_tier": manifest.get("tier"), "gate_suite": suite_name,
+        "all_passed": all(g["passed"] for g in gates.values()), "gates": gates, **extra,
+        "golden_suite": runner.suite_version(), "commit": runner.git_commit(),
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    (PROFILES_DIR / name / "GATES.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(f"{name}: {'PASS' if record['all_passed'] else 'FAIL'}  "
+          + "  ".join(f"{k}={'pass' if v['passed'] else 'FAIL'}" for k, v in gates.items()), flush=True)
+    for k, v in gates.items():
+        if not v["passed"]:
+            for d in v["details"]:
+                print(f"    {k}: {d}")
+
+
+# --- Newsroom suite (journalism 4.0.0): N1-N5 ----------------------------------------
+
+NEWSROOM_DIR = REPO / "src" / "cailculator_mcp" / "newsroom"
+NEWSROOM_TESTS = ["tests/golden/test_newsroom_goldens.py", "tests/golden/test_newsroom_tools.py",
+                  "tests/golden/test_newsroom_adapters.py"]
+
+
+def _pytest(*args):
+    import subprocess
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *args], cwd=REPO,
+                       capture_output=True, text=True)
+    summary = (r.stdout.strip().splitlines() or ["(no output)"])[-1]
+    return r.returncode == 0, summary
+
+
+def newsroom_gates(name, manifest):
+    """N1 claims, N2 goldens, N3 nulls, N4 determinism, N5 provenance (newsroom spec v2, section 8)."""
+    import asyncio
+    import importlib
+
+    # N1: every formula ID in the code is documented, and every documented numeric formula is
+    # recomputed by an independent implementation (largest error recorded).
+    used = set()
+    for path in NEWSROOM_DIR.rglob("*.py"):
+        used |= set(re.findall(r"F-[A-Z]+-\d", path.read_text(encoding="utf-8")))
+    documented = set(re.findall(r"^\| (F-[A-Z]+-\d) \|", (REPO / "docs" / "FORMULAS.md").read_text(encoding="utf-8"),
+                                re.MULTILINE))
+    problems = [f"{f} used in code but not documented in docs/FORMULAS.md" for f in sorted(used - documented)]
+    formulas = importlib.import_module("test_newsroom_formulas")
+    try:
+        for fn in [getattr(formulas, n) for n in dir(formulas) if n.startswith("test_")]:
+            fn()
+    except AssertionError as e:
+        problems.append(f"independent recomputation failed: {e}")
+    n1 = {"passed": not problems, "formulas_documented": sorted(documented),
+          "max_relative_error": dict(sorted(formulas.MAX_ERR.items())),
+          "details": problems or [f"{len(used)} formulas documented; recomputation max error "
+                                  f"{max(formulas.MAX_ERR.values()):.1e}"]}
+
+    # N2: a test that calls each tool, including a negative control and a reconciliation case;
+    # all newsroom goldens pass.
+    sources = "\n".join((REPO / t).read_text(encoding="utf-8") for t in NEWSROOM_TESTS)
+    missing = [t for t in manifest.get("tools", []) if f'"{t}"' not in sources]
+    problems = [f"no test calls {t}" for t in missing]
+    for needle, what in (("negative_control", "negative control"), ("reconcil", "reconciliation case")):
+        if needle not in sources:
+            problems.append(f"no {what}")
+    ok, summary = _pytest(*NEWSROOM_TESTS)
+    if not ok:
+        problems.append(f"newsroom goldens fail: {summary}")
+    n2 = {"passed": not problems, "tests": summary, "details": problems or [f"every tool covered; {summary}"]}
+
+    # N3: on >= 200 seeded nulls, every flag that decides anything fires not significantly more
+    # than 5% of the time (rate <= 5% + 2 standard errors).
+    nulls = importlib.import_module("test_newsroom_nulls")
+    nulls.RATES.clear()
+    nulls.TRIALS.clear()
+    for fn in (nulls.test_rank_test_controls_false_positives_on_real_data,
+               nulls.test_rank_test_controls_false_positives_synthetic,
+               nulls.test_permutation_test_controls_false_positives,
+               nulls.test_permutation_test_unequal_spreads_reported):
+        try:
+            fn()
+        except AssertionError as e:
+            problems_n3 = [f"{fn.__name__}: {e}"]
+            break
+    else:
+        problems_n3 = []
+    # Held to the 5% ceiling: the exact tests. Reported only: the 90th-percentile line
+    # (descriptive, decision D10) and the permutation test under unequal spreads, where it is
+    # approximate: about 6-7.5% at the 10-per-group minimum, accepted as disclosed (Paul, 2026-12-11);
+    # held only to UNEQUAL_SPREAD_BOUND as a sanity check.
+    deciding = {k: v for k, v in nulls.RATES.items() if "percentile line" not in k and "reported" not in k}
+    problems_n3 += [f"{k}: {v:.2%} is significantly above 5% ({nulls.TRIALS[k]} nulls)"
+                    for k, v in deciding.items() if not nulls.within_ceiling(v, nulls.TRIALS[k], FP_CEILING)]
+    if min(nulls.TRIALS.values()) < 200:
+        problems_n3.append(f"only {min(nulls.TRIALS.values())} nulls")
+    n3 = {"passed": not problems_n3, "null_series_run": min(nulls.TRIALS.values()),
+          "trials": dict(nulls.TRIALS),
+          "rule": "measured rate <= 5% + 2 standard errors (not significantly above the ceiling)",
+          "false_positive_rate": max(deciding.values()) if deciding else None,
+          "rates": dict(nulls.RATES),
+          "details": problems_n3 or [f"{k}: {v:.2%} ({nulls.TRIALS[k]} nulls; pass at or below "
+                                     f"{nulls.threshold(nulls.TRIALS[k]):.2%})" for k, v in deciding.items()]
+          + ["90th-percentile line is descriptive only (decision D10): "
+             + ", ".join(f"{v:.2%}" for k, v in nulls.RATES.items() if "percentile line" in k)]
+          + [f"reported, not held to 5%: {k}: {v:.2%}" for k, v in nulls.RATES.items() if "reported" in k]}
+
+    # N4: same inputs and seed give identical results, methods note and chart image.
+    ok, summary = _pytest("tests/golden/test_newsroom_tools.py", "tests/golden/test_newsroom_goldens.py",
+                          "-k", "deterministic or charts")
+    n4 = {"passed": ok, "details": [summary]}
+
+    # N5: responses carry the profile (name, version, tier) and the newsroom provenance block.
+    from cailculator_mcp.tools import call_tool
+    res = asyncio.run(call_tool("list_sources", {}, plan="journalist", profile=name))
+    prof = (res.get("provenance") or {}).get("profile") or {}
+    problems = []
+    if prof.get("name") != name or prof.get("version") != manifest.get("version") or not prof.get("tier"):
+        problems.append(f"provenance.profile = {prof}")
+    ok, summary = _pytest("tests/golden/test_newsroom_tools.py", "-k", "provenance")
+    if not ok:
+        problems.append(f"newsroom provenance test fails: {summary}")
+    n5 = {"passed": not problems, "details": problems or [f"profile {name} {manifest.get('version')} on responses; {summary}"]}
+    return {"N1": n1, "N2": n2, "N3": n3, "N4": n4, "N5": n5}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("profiles", nargs="*")
-    ap.add_argument("--nulls", type=int, default=200)
-    ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--stop-early", action="store_true")
     opts = ap.parse_args()
-    if opts.nulls < 200:
-        print("WARNING: fewer than 200 null series; G3 requires >= 200 and will not pass.")
 
     _quiet()
     names = opts.profiles or sorted(p.name for p in PROFILES_DIR.iterdir() if (p / "manifest.json").exists())
-    commit, suite = runner.git_commit(), runner.suite_version()
-    with ProcessPoolExecutor(max_workers=opts.workers, initializer=_quiet) as pool:
-        for name in names:
-            manifest = json.loads((PROFILES_DIR / name / "manifest.json").read_text(encoding="utf-8"))
-            if manifest.get("tier") == "Template":
-                print(f"{name}: Template — gates not applicable, skipped")
-                continue
-            print(f"{name}: checking gates ...", flush=True)
-            g1 = gate_g1(manifest)
-            g2, g4, g5 = gate_g2_g4_g5(name, manifest, pool)
-            g3 = gate_g3(name, pool, opts.nulls, opts.stop_early)
-            gates = {"G1": g1, "G2": g2, "G3": g3, "G4": g4, "G5": g5}
-            if opts.nulls < 200:
-                g3["passed"] = False
-                g3["details"].append("fewer than 200 null series")
-            record = {
-                "profile": name,
-                "profile_version": manifest.get("version"),
-                "requested_tier": manifest.get("tier"),
-                "all_passed": all(g["passed"] for g in gates.values()),
-                "gates": gates,
-                "false_positive_rate": g3["false_positive_rate"],
-                "null_series": g3["null_series_run"],
-                "fp_ceiling": FP_CEILING,
-                "golden_suite": suite,
-                "commit": commit,
-                "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            }
-            (PROFILES_DIR / name / "GATES.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-            status = "PASS" if record["all_passed"] else "FAIL"
-            print(f"{name}: {status}  " + "  ".join(f"{k}={'pass' if v['passed'] else 'FAIL'}" for k, v in gates.items())
-                  + f"  FP={g3['false_positive_rate']:.1%} ({g3['flagged']}/{g3['null_series_run']})", flush=True)
-            for k, v in gates.items():
-                if not v["passed"]:
-                    for d in v["details"]:
-                        print(f"    {k}: {d}")
+    for name in names:
+        manifest = json.loads((PROFILES_DIR / name / "manifest.json").read_text(encoding="utf-8"))
+        if manifest.get("tier") == "Template":
+            print(f"{name}: Template — gates not applicable, skipped")
+            continue
+        suite = manifest.get("gate_suite")
+        print(f"{name}: checking gates ({suite}) ...", flush=True)
+        if suite == "newsroom":
+            gates = newsroom_gates(name, manifest)
+            _write(name, manifest, suite, gates, {
+                "false_positive_rate": gates["N3"]["false_positive_rate"],
+                "null_series": gates["N3"]["null_series_run"], "fp_ceiling": FP_CEILING})
+        elif suite == "algebra":
+            _write(name, manifest, suite, algebra_gates(name, manifest), {})
+        else:
+            print(f"{name}: unknown gate_suite {suite!r}; nothing written")
 
 
 if __name__ == "__main__":

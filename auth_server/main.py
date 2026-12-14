@@ -50,27 +50,26 @@ app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
 
-# Stripe Price IDs. Each can be overridden by STRIPE_PRICE_ID_<TIER> (e.g.
-# STRIPE_PRICE_ID_INDIVIDUAL), so a test-mode or staging deploy can use test-mode prices
-# without a code change. The defaults are the LIVE-mode IDs used in production.
+# Stripe Price IDs for the plans on sale. Each can be overridden by STRIPE_PRICE_ID_<TIER>
+# (e.g. STRIPE_PRICE_ID_JOURNALIST), so a test-mode or staging deploy can use test-mode
+# prices without a code change.
+# 3.0.0 pricing (Paul, 2026-12-11): Journalist $10/month; Academic (the semester plan) $10
+# every six months. Live prices created 2026-12-13 (read back: livemode, usd, 1000). If a
+# price is ever None here and unset in the environment, checkout for that plan answers 503
+# instead of charging an old price. Individual, the quant plans and Commercial are no longer
+# sold through checkout; Commercial and Enterprise are custom servers (contact).
 _LIVE_PRICES = {
-    "individual": "price_1Tdyrt2NNm10BnLCMe5wP9XN",    # $50/month - 25,000 requests
-    "journalist": "price_1Tdyl42NNm10BnLCRgqZQnUF",    # $75/month - 50,000 requests
-    "academic": "price_1TdyvL2NNm10BnLC5704Cv5U",      # $100/month - 75,000 requests
-    "commercial": "price_1TdyxN2NNm10BnLCI9XjeRNt",    # $250/month per seat - 250,000 requests
-    # Quant Trader Tiers
-    "quant_explorer": "price_1SQGie2NNm10BnLCyraRcDSA",      # $599/month - 100,000 requests
-    "quant_professional": "price_1SXDc82NNm10BnLC36hwqnaA",  # $1,499/month - 500,000 requests
-    "quant_elite": "price_1SQGox2NNm10BnLCcROJSo91"          # $3,499/month - Unlimited
-    # Enterprise and Quant Enterprise are custom pricing (contact sales)
+    "journalist": "price_1UmTIB2NNm10BnLCaTYib950",  # $10/month (interval month, count 1)
+    "academic": "price_1UmTKQ2NNm10BnLC7XysDzyY",    # $10 every 6 months (interval month, count 6)
 }
-STRIPE_PRICES = {tier: os.getenv(f"STRIPE_PRICE_ID_{tier.upper()}", price)
+STRIPE_PRICES = {tier: os.getenv(f"STRIPE_PRICE_ID_{tier.upper()}") or price
                  for tier, price in _LIVE_PRICES.items()}
-if (os.getenv("STRIPE_SECRET_KEY") or "").startswith("sk_test_") and STRIPE_PRICES == _LIVE_PRICES:
-    print("WARNING: Stripe test key with live-mode price IDs; set STRIPE_PRICE_ID_<TIER> for test mode")
 if not (STRIPE_WEBHOOK_SECRET or "").strip():
     print("WARNING: STRIPE_WEBHOOK_SECRET not set; /webhook/stripe will refuse every event (503)")
-PRICE_TO_TIER = {price: tier for tier, price in STRIPE_PRICES.items()}
+for _tier, _price in STRIPE_PRICES.items():
+    if not _price:
+        print(f"WARNING: no Stripe price for {_tier}; its checkout answers 503 until one is set")
+PRICE_TO_TIER = {price: tier for tier, price in STRIPE_PRICES.items() if price}
 
 # Admin endpoints (/admin/...) require this token in the X-Admin-Token header.
 # Unset, empty or whitespace-only = admin endpoints disabled (503). Surrounding spaces are ignored.
@@ -79,34 +78,30 @@ ADMIN_TOKEN = os.getenv("ADMIN_TOKEN")
 # Domain profiles included in each plan. Must match PLAN_PROFILES in
 # src/cailculator_mcp/plans.py (checked by tests/golden/test_access.py).
 PLAN_PROFILES = {
-    "individual": ["general_data", "developer_v1"],
-    "journalist": ["journalism", "general_data", "developer_v1"],
-    "academic": ["general_data", "developer_v1"],
-    "quant_explorer": ["quant_equity", "general_data", "developer_v1"],
-    "quant_professional": ["quant_equity", "general_data", "developer_v1"],
-    "quant_elite": ["quant_equity", "general_data", "developer_v1"],
-    "commercial": ["general_data", "journalism", "quant_equity", "developer_v1"],
-    "enterprise": ["general_data", "journalism", "quant_equity", "developer_v1"],
+    "individual": ["algebra"],
+    "academic": ["algebra"],
+    "journalist": ["journalism"],
+    "commercial": ["algebra", "journalism"],
+    "enterprise": ["algebra", "journalism"],
 }
 
 PROFILE_DESCRIPTIONS = {
-    "general_data": "General Data - general-purpose numerical structure analysis",
-    "journalism": "Journalism - measured structural quantities for public-records data",
-    "quant_equity": "Quant Equity - market regime analysis from price / OHLCV data",
-    "developer_v1": "Developer - template for building a custom profile",
+    "algebra": "Algebra - zero-divisor computing from 16D to 256D in Cayley-Dickson and Clifford "
+               "algebras: arithmetic, an exact bilateral zero-divisor check and an exact search",
+    "journalism": "Journalism (newsroom) - reproducible checks on campaign-finance and other public records: "
+                  "reconciliation to published totals, pre-registered peer comparisons and an audit trail; "
+                  "reports how unusual a result is, never why",
 }
 
-# Monthly request limits by tier
+# Monthly request limits by tier (the Academic counter also resets every 30 days, so a
+# semester subscriber gets the monthly allowance throughout). Retired quant tiers stay in
+# the database enum; a key on one gets the lowest limit.
 TIER_LIMITS = {
     "individual": 25000,
     "journalist": 50000,
     "academic": 75000,
     "commercial": 250000,
     "enterprise": 999999999,  # Unlimited (or very high limit)
-    # Quant Trader Tiers
-    "quant_explorer": 100000,
-    "quant_professional": 500000,
-    "quant_elite": -1  # Unlimited
 }
 
 # CORS middleware
@@ -230,7 +225,17 @@ async def validate(request: ValidateRequest, db: Session = Depends(get_db)):
             message="Invalid API key"
         )
 
-    user = db.query(User).filter(User.id == key_record.user_id).first()
+    try:
+        user = db.query(User).filter(User.id == key_record.user_id).first()
+    except LookupError:
+        # A plan value in the database that SubscriptionTier no longer knows: answer
+        # clearly instead of a 500.
+        db.rollback()
+        print(f"ERROR: user {key_record.user_id} has an unknown plan value")
+        return ValidateResponse(
+            valid=False,
+            message="Account plan not recognized; contact support"
+        )
     if not user:
         return ValidateResponse(
             valid=False,
@@ -392,6 +397,9 @@ async def startup():
                 "ALTER TYPE subscriptiontier ADD VALUE IF NOT EXISTS 'quant_explorer'",
                 "ALTER TYPE subscriptiontier ADD VALUE IF NOT EXISTS 'quant_professional'",
                 "ALTER TYPE subscriptiontier ADD VALUE IF NOT EXISTS 'quant_elite'",
+                # Legacy 'FREE' plan value (pre-2.x; not in SubscriptionTier) made /validate 500.
+                # Its only user is the owner's account (Paul, 2026-12-13): move it to enterprise.
+                "UPDATE users SET tier = 'enterprise' WHERE CAST(tier AS VARCHAR) = 'FREE'",
                 # Rate limiting columns
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS request_count_current_period INTEGER DEFAULT 0 NOT NULL",
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS period_start_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL",
@@ -592,6 +600,8 @@ async def create_checkout_session(tier: str):
     """
     if tier not in STRIPE_PRICES:
         raise HTTPException(status_code=400, detail="Invalid subscription tier")
+    if not STRIPE_PRICES[tier]:
+        raise HTTPException(status_code=503, detail=f"The {tier} plan is not on sale yet")
 
     try:
         # Get the base URL (Railway sets this automatically)

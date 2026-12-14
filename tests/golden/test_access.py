@@ -1,8 +1,8 @@
 """
-Access gating (Phase 1): which domain profiles each plan may use.
+Access gating: which profiles each plan may use (3.0.0 plan table).
 
 In-process only (the plan is injected; the spawned server always runs as the dev
-``developer`` plan). Fast: denied calls and default-filling never reach the math.
+``developer`` plan). Fast: nothing here runs the math.
 """
 
 import ast
@@ -17,7 +17,7 @@ from cailculator_mcp.tools import call_tool
 
 REPO = Path(__file__).resolve().parents[2]
 SOLD_PLANS = [p for p in plans.PLAN_PROFILES if p != "developer"]
-ALL_PROFILES = ["general_data", "journalism", "quant_equity", "developer_v1"]
+ALL_PROFILES = ["algebra", "journalism"]
 
 
 def _call(tool, args, plan):
@@ -45,46 +45,40 @@ def test_every_plan_profile_exists():
 
 @pytest.mark.parametrize("plan", SOLD_PLANS)
 @pytest.mark.parametrize("profile", ALL_PROFILES)
-@pytest.mark.parametrize("tool", sorted(plans.PROFILE_TOOLS))
-def test_allowed_or_denied(tool, profile, plan):
-    args = {"input_16d": [0.0] * 16, "gateway": "S1", "profile": profile}
+def test_allowed_or_denied(profile, plan):
     if profile in plans.PLAN_PROFILES[plan]:
-        assert plans.apply_plan(tool, args, plan) is args
+        assert plans.resolve_active_profile(plan, profile) == profile
         return
-    with pytest.raises(PermissionError):
-        plans.apply_plan(tool, args, plan)
-    # End to end: a denial is an ordinary error response that carries provenance.
-    result = _call(tool, args, plan)
-    assert result["success"] is False
-    assert f"The {profile} profile is not included in the {plan} plan" in result["error"]
-    assert plans.UPGRADE_URL in result["error"]
-    assert result["provenance"]["plan"] == plan
-    assert result["provenance"]["profile"] is None
+    with pytest.raises(PermissionError) as exc:
+        plans.resolve_active_profile(plan, profile)
+    assert f"The {profile} profile is not included in the {plan} plan" in str(exc.value)
+    assert plans.UPGRADE_URL in str(exc.value)
 
 
 @pytest.mark.parametrize("plan", SOLD_PLANS)
-@pytest.mark.parametrize("tool", sorted(plans.PROFILE_TOOLS))
-def test_omitted_profile_gets_plan_default(tool, plan):
-    out = plans.apply_plan(tool, {"input_16d": [0.0] * 16}, plan)
-    assert out["profile"] == plans.default_profile(plan)
+@pytest.mark.parametrize("profile", sorted(plans.RETIRED_PROFILES))
+def test_retired_profiles_refused_with_reason(profile, plan):
+    with pytest.raises(ValueError, match=f"The {profile} profile was retired in CAILculator 3.0.0"):
+        plans.resolve_active_profile(plan, profile)
 
 
-def test_defaults():
+def test_plans_and_defaults():
+    """3.0.0: journalist is newsroom only; individual and academic are algebra; commercial,
+    enterprise and developer get both. The quant plans are gone."""
+    assert plans.PLAN_PROFILES["journalist"] == ["journalism"]
+    for plan in ("individual", "academic"):
+        assert plans.PLAN_PROFILES[plan] == ["algebra"]
+    for plan in ("commercial", "enterprise", "developer"):
+        assert sorted(plans.PLAN_PROFILES[plan]) == ALL_PROFILES
+    assert not any(p.startswith("quant") for p in plans.PLAN_PROFILES)
     assert plans.default_profile("journalist") == "journalism"
-    assert plans.default_profile("quant_elite") == "quant_equity"
-    assert plans.default_profile("individual") == "general_data"
-    assert plans.default_profile("academic") == "general_data"
+    for plan in ("individual", "academic", "commercial", "enterprise", "developer"):
+        assert plans.default_profile(plan) == "algebra"
 
 
-def test_no_plan_means_no_gating():
-    args = {"input_16d": [0.0] * 16}
-    assert plans.apply_plan("zdtp_transmit", args, None) is args
-
-
-def test_unknown_plan_falls_back_to_lowest():
-    result = _call("zdtp_transmit", {"input_16d": [0.0] * 16, "profile": "quant_equity"},
-                   "quant_enterprise_legacy")
-    assert result["success"] is False
+@pytest.mark.parametrize("plan", ["quant_elite", "quant_explorer", "no_such_plan"])
+def test_unknown_or_retired_plan_falls_back_to_lowest(plan):
+    result = _call("get_version", {}, plan)
     assert result["provenance"]["plan"] == plans.FALLBACK_PLAN
 
 

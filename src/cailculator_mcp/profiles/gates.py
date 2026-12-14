@@ -19,8 +19,23 @@ import os
 from typing import Any, Dict, Optional
 
 TIERS = ("Template", "Experimental", "Official")
-GATE_IDS = ("G1", "G2", "G3", "G4", "G5")
+# A manifest's "gate_suite" picks its gates (scripts/check_profile_gates.py runs them).
+# "newsroom" (journalism 4.0.0): N1 claims (formulas documented and independently
+# recomputed), N2 goldens, N3 null calibration of every flag, N4 determinism, N5 provenance.
+# "algebra" (algebra 1.0.0): A1 independent recomputation of products, A2 goldens, A3 known
+# results, A4 zero-test calibration, A5 determinism and provenance.
+# The 2.x "standard" suite (G1-G5, null series through analyze_dataset) retired with it.
+GATE_SUITES = {
+    "algebra": ("A1", "A2", "A3", "A4", "A5"),
+    "newsroom": ("N1", "N2", "N3", "N4", "N5"),
+}
+# A manifest without a known suite can never pass: its one gate has no record.
+_NO_SUITE = ("no_gate_suite",)
 GATES_FILENAME = "GATES.json"
+
+
+def gate_ids(manifest: Dict[str, Any]) -> tuple:
+    return GATE_SUITES.get(manifest.get("gate_suite"), _NO_SUITE)
 
 
 def load_gate_record(profile_dir: str) -> Optional[Dict[str, Any]]:
@@ -45,8 +60,9 @@ def resolve_tier(manifest: Dict[str, Any], record: Optional[Dict[str, Any]]) -> 
 
     if record and not record.get("unreadable"):
         gates = record.get("gates", {})
-        status["gates_passed"] = [g for g in GATE_IDS if gates.get(g, {}).get("passed") is True]
-        status["gates_failed"] = [g for g in GATE_IDS if gates.get(g, {}).get("passed") is not True]
+        ids = gate_ids(manifest)
+        status["gates_passed"] = [g for g in ids if gates.get(g, {}).get("passed") is True]
+        status["gates_failed"] = [g for g in ids if gates.get(g, {}).get("passed") is not True]
         status["gate_record"] = {
             "profile_version": record.get("profile_version"),
             "false_positive_rate": record.get("false_positive_rate"),

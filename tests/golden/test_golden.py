@@ -11,11 +11,10 @@ import json
 import os
 from collections import defaultdict
 
-import numpy as np
 import pytest
 
 from conftest import CASES, CASES_BY_ID, OUTCOMES
-from runner import (check_case, run_inprocess, strip_volatile, structural_findings)
+from runner import check_case, run_inprocess, strip_volatile
 
 
 def _judge(case, result, mode):
@@ -89,13 +88,6 @@ def test_tools_agree(group, case_ids, results):
     assert len(set(verdicts.values())) == 1, f"tools disagree in {group}: {verdicts}"
 
 
-def test_chavez_reversal_symmetry(results):
-    """The 1D Chavez kernel is invariant under reversing the input (CHANGELOG audit 2026-08-21)."""
-    fwd = results.inprocess("chavez_structured_fibonacci")["transform_value"]
-    rev = results.inprocess("chavez_reversed_fibonacci")["transform_value"]
-    assert abs(fwd - rev) <= 1e-9 * max(1.0, abs(fwd))
-
-
 def test_every_profile_has_tier_and_gate_status():
     listing = run_inprocess("list_domain_profiles", {})
     for p in listing["profiles"]:
@@ -103,30 +95,3 @@ def test_every_profile_has_tier_and_gate_status():
             continue
         assert p.get("tier") in ("Template", "Experimental", "Official"), p["name"]
         assert "gate_status" in p and "gates_failed" in p, p["name"]
-
-
-# --- Journalism properties (Job 3B) ---
-
-POLITICS_CASE = "journalism_politics_analyze"
-
-
-def test_journalism_determinism(results):
-    """Same input twice: identical output and identical input_hash."""
-    first = results.inprocess(POLITICS_CASE)
-    case = CASES_BY_ID[POLITICS_CASE]
-    second = run_inprocess(case["tool"], case["resolved_args"])
-    assert first["provenance"]["input_hash"] == second["provenance"]["input_hash"]
-    assert strip_volatile(first) == strip_volatile(second)
-
-
-def test_journalism_stability(results):
-    """A 1e-9 relative perturbation must not flip any verdict or finding."""
-    case = CASES_BY_ID[POLITICS_CASE]
-    base = results.inprocess(POLITICS_CASE)
-    data = np.array(case["resolved_args"]["data"], dtype=float)
-    noise = np.random.default_rng(99).normal(0.0, 1e-9, size=data.shape)
-    perturbed = run_inprocess(case["tool"], {**case["resolved_args"], "data": list(data * (1 + noise))})
-    for key in ("classification", "stability_level"):
-        assert perturbed["regime"][key] == base["regime"][key]
-    assert structural_findings(perturbed) == structural_findings(base)
-    assert abs(perturbed["regime"]["convergence_score"] - base["regime"]["convergence_score"]) < 1e-6

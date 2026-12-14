@@ -164,7 +164,7 @@ def build_provenance(tool: str, raw_arguments: Any, record: Dict[str, Any]) -> D
         profile = ProfileManager().describe(record["profile"])
 
     info = build_info()
-    return {
+    block = {
         "server": SERVER_NAME,
         "server_version": __version__,
         "engine_version": ENGINE_VERSION,
@@ -184,3 +184,8 @@ def build_provenance(tool: str, raw_arguments: Any, record: Dict[str, Any]) -> D
         "golden_suite": info["golden_suite"],
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    # Newsroom tools add dataset, plan, peer-set, seed, adapter and reconciliation
+    # fields (spec 5.3). Present only on their responses, so other tools are unchanged.
+    if record.get("newsroom") is not None:
+        block["newsroom"] = record["newsroom"]
+    return block

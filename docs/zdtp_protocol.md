@@ -1,5 +1,7 @@
 # Zero Divisor Transmission Protocol (ZDTP)
 
+> **Retired in CAILculator 3.0.0.** The Zero Divisor Transmission Protocol (`zdtp_transmit`, and the cascade inside `analyze_dataset`) is no longer shipped. It was retired because its outputs have an exact closed form in which the zero-divisor property does not appear (see [ZDTP_CLOSED_FORM.md](./ZDTP_CLOSED_FORM.md)), so it measured nothing beyond simple statistics of the input. This page is kept as a record; the code is in git history before 3.0.0. CHANGELOG.md has the details.
+
 **Structural transmission through verified algebraic gateways from 16D to 256D**
 
 ---

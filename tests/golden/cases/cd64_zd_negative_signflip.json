@@ -139,7 +139,7 @@
   },
   "verification": "recorded",
   "source": "live server 2026-09-22 (handoff baseline table)",
-  "notes": "Negative control: same pair with one sign flipped. Expected PQ = QP = 2*sqrt(2). Derivation for hand-checking: in the positive pair the four basis products cancel in two pairs; flipping the sign of e9 turns each cancelling pair into a doubled term, leaving two orthogonal terms of coefficient +/-2, so the norm is sqrt(2^2 + 2^2) = 2*sqrt(2). Upgrade to 'hand' once Paul verifies (handoff open item 2).",
+  "notes": "Negative control: same pair with one sign flipped. Expected PQ = QP = 2*sqrt(2). Derivation for hand-checking: in the positive pair the four basis products cancel in two pairs; flipping the sign of e9 turns each cancelling pair into a doubled term, leaving two orthogonal terms of coefficient +/-2, so the norm is sqrt(2^2 + 2^2) = 2*sqrt(2). Upgrade to 'hand' once Paul verifies (handoff open item 2). Input hash re-pinned in 3.0.0: the hashed inputs now include the framework.",
   "agreement_group": "cd64_s3a_signflip",
   "expected": {
     "success": true,
@@ -151,5 +151,7 @@
     "PQ_norm": 1e-12,
     "QP_norm": 1e-12
   },
-  "expected_input_hash": "sha256:2b68d11ab50c72af1e290e20fd51bd3738a68bf6260fa024bc3083f6fdccb77d"
+  "expected_input_hash": "sha256:a45e083b06af32a6e7d64b54737dfba8691cf89a849789c45ddbbc9290c75585",
+  "profile": "algebra",
+  "null_control": true
 }

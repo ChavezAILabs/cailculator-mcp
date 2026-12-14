@@ -12,13 +12,14 @@ That one command runs every case twice:
 1. **in-process**, calling the tool handler directly;
 2. **at the MCP level**, through `python -m cailculator_mcp.server` spawned over stdio
    from a throwaway temp directory. That is a hostile working directory, the pattern
-   from AIEX-499, where the `illustrate` asset-path bug only reproduced this way.
+   from AIEX-499, where an asset-path bug (in the since-retired `illustrate`) only
+   reproduced this way.
 
 It then checks the two runs produce identical output, and prints a pass/fail table
 with the suite version (`VERSION`) and commit.
 
-Runtime is about 15–25 minutes. `analyze_dataset` and `chavez_transform` take ~35 s per
-call because of the `hypercomplex` library's multiplication speed. Set
+Runtime is about 15 minutes, most of it the newsroom tests and `test_algebra.py` (a
+256D Cayley-Dickson product takes about 0.8 s in the `hypercomplex` library). Set
 `GOLDEN_MCP_WORKERS` (default 2) to change how many servers run in parallel.
 
 ## Two kinds of golden, labeled differently
@@ -30,9 +31,13 @@ call because of the `hypercomplex` library's multiplication speed. Set
 | `literature` | Expected value from a published theorem or record | **correctness** |
 | `recorded` | Captured from the current code and reviewed | only **no regression**; it cannot show the code was ever right |
 
-Never present a `recorded` pass as a correctness proof. Today the only correctness golden
-is `cd16_s1_lean*` (`lean/BilateralCollapse.lean`, `Pattern1_CD4`). The Tier 1 64D pair
-is `recorded` until Paul confirms which pattern he verified by hand; the notes on
+Never present a `recorded` pass as a correctness proof. Correctness goldens today:
+`cd16_s1_lean*` and `search_cd16_fix_p_lean_pattern1` (`lean/BilateralCollapse.lean`,
+`Pattern1_CD4`), `search_cd16_bilateral` (de Marrais's 42 assessors), and the hand cases
+`oracle_clifford16_scaled_bilateral` and `retired_analyze_dataset`. The `recorded` search
+counts above 16D are cross-checked in `test_algebra.py` (brute force at 16D and 32D, library
+products on sampled pairs), which is stronger than a recording but not a proof. The Tier 1
+64D pair is `recorded` until Paul confirms which pattern he verified by hand; the notes on
 `cd64_zd_negative_signflip` include the 2√2 derivation so it can be upgraded.
 
 ## Case file
@@ -46,8 +51,7 @@ is `recorded` until Paul confirms which pattern he verified by hand; the notes o
 | `expected` | | Nested subset of the response. Only listed keys are compared: booleans and strings exactly, numbers within `tolerance` (default 1e-12). Unlisted and volatile fields (timestamps) are ignored. |
 | `tolerance` | | `{"dotted.path": abs_tol}`. Recorded floats get 1e-9·\|v\|. |
 | `expected_input_hash` | | Pinned `provenance.input_hash`. Catches silent changes to input normalization. |
-| `expected_structural_findings` | | For `analyze_dataset`: the list of positive structural findings (see `runner.structural_findings`). Null controls expect `[]`. |
-| `profile`, `null_control` | | Used by the profile gate check (G2): which profile the case exercises, and whether it is a null control. |
+| `profile`, `null_control` | | Used by the profile gate check (A2): which profile the case exercises, and whether it is a negative control. |
 | `agreement_group` | | Cases asking the same question of different tools; their verdicts must agree. |
 | `known_failure` | | `{"reason": ...}`. The case records the *correct* expectation, but the code does not meet it yet. It reports XFAIL (visible, does not block), and XPASS fails the run so the marker gets removed. It counts as failing for the profile gates. |
 | `record_keys` | | Dotted paths `record_case.py` copies into `expected`. |
@@ -63,8 +67,8 @@ Every response must also carry a `provenance` block with all required keys, the 
    derivation, then pin the hash with `python tests/golden/record_case.py --hash-only <id>`.
 3. Recorded cases: list `record_keys`, then run `python tests/golden/record_case.py <id>`,
    and **read the recorded values** before committing.
-4. Inputs larger than a few numbers go in `data/`. `data/generate_data.py` shows how the
-   committed datasets were made (seeded).
+4. Inputs larger than a few numbers go in `data/`. The newsroom fixtures in `data/newsroom/`
+   come from `data/newsroom/fetch_fec_fixtures.py`.
 
 ## Change policy
 

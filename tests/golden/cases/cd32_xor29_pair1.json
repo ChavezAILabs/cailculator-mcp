@@ -101,5 +101,6 @@
       "signature": null
     }
   },
-  "expected_input_hash": "sha256:731a1cadc9fbedaeadd58cfe612cb81dd71ce0425bb25b33c821d0d7fd2eeaeb"
+  "expected_input_hash": "sha256:731a1cadc9fbedaeadd58cfe612cb81dd71ce0425bb25b33c821d0d7fd2eeaeb",
+  "profile": "algebra"
 }

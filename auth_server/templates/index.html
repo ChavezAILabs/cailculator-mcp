@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CAILculator — Precision Mathematical Analysis for AI Agents</title>
+  <title>CAILculator — Zero-Divisor Computing for AI Agents</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -120,12 +120,6 @@
     }
 
     /* PRICING */
-    .pricing-toggle { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 48px; }
-    .toggle-label { font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-    .toggle-label.active { color: var(--accent); }
-    .toggle-switch { width: 52px; height: 28px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 20px; cursor: pointer; position: relative; padding: 4px; }
-    .toggle-knob { width: 18px; height: 18px; background: var(--accent); border-radius: 50%; transition: 0.2s; }
-    .toggle-switch.active .toggle-knob { transform: translateX(24px); }
 
     .price-card {
       display: flex; flex-direction: column;
@@ -201,29 +195,29 @@
     <div class="container">
       <div class="hero-content">
         <div style="font-family:'DM Mono'; font-size:11px; color:var(--text-muted); margin-bottom:10px; font-weight:500; letter-spacing:0.08em;">Chavez AI Labs</div>
-        <div class="hero-version">SYSTEM v2.2.0 — STABLE RELEASE</div>
-        <h1>Rigorous Analysis. Precision Intelligence.</h1>
-        <p>High-dimensional pattern detection for AI agents. Grounded in formally verified sedenion algebra and Lean-proved zero divisor gateways.</p>
+        <div class="hero-version">SYSTEM v3.0.0</div>
+        <h1>Zero divisors, computed exactly.</h1>
+        <p>An MCP server for 16D to 256D algebra: Cayley-Dickson (sedenions to CD256) and Clifford algebras side by side. Multiply, check and search for zero divisors from your AI assistant, with every result traceable.</p>
         <div class="hero-actions">
           <a href="#pricing" class="btn btn-primary">Get API Key</a>
           <a href="https://github.com/ChavezAILabs/cailculator-mcp" target="_blank" class="btn btn-secondary">View Source</a>
         </div>
         <div class="hero-stats">
           <div class="stat">
-            <span class="stat-value">256D</span>
-            <span class="stat-label">Max Dimension</span>
+            <span class="stat-value">16D–256D</span>
+            <span class="stat-label">Dimensions</span>
           </div>
           <div class="stat">
-            <span class="stat-value">10⁻¹⁵</span>
-            <span class="stat-label">Precision Floor</span>
+            <span class="stat-value">2</span>
+            <span class="stat-label">Algebra Families</span>
           </div>
           <div class="stat">
-            <span class="stat-value">Lean 4</span>
-            <span class="stat-label">Formally Verified Core</span>
+            <span class="stat-value">Exact</span>
+            <span class="stat-label">Zero-Divisor Search</span>
           </div>
           <div class="stat">
-            <span class="stat-value">6</span>
-            <span class="stat-label">Canonical Gateways</span>
+            <span class="stat-value">$10</span>
+            <span class="stat-label">Per Semester</span>
           </div>
         </div>
       </div>
@@ -232,25 +226,25 @@
 
   <section id="foundation">
     <div class="container">
-      <div class="section-label">Verified Core</div>
+      <div class="section-label">What It Is</div>
       <h2 class="section-title">Applied Pathological Mathematics.</h2>
-      <p class="section-desc">Higher-dimensional algebras contain structural anomalies — zero divisors, non-associativity, dimensional collapse — that classical analysis treats as noise to be eliminated. Applied Pathological Mathematics treats them as signal. CAILculator is built on that discipline: a research engine and deployment platform for algebraic structure in finance, journalism, and fundamental mathematics.</p>
-      
+      <p class="section-desc">Past the octonions, the Cayley-Dickson algebras have zero divisors: nonzero elements whose product is zero. Clifford algebras have them too, of a different kind. CAILculator computes these structures exactly, in both families, so students and researchers can explore them from an AI assistant. It is a computing tool: the mathematics of sedenion zero divisors is established (de Marrais's box-kites, Moreno's work), and CAILculator makes it easy to work with, not new.</p>
+
       <div class="grid grid-3">
         <div class="foundation-cell fade-in">
           <span class="foundation-num">CODE_01</span>
-          <h3>Chavez Transform</h3>
-          <p>An integral transform with a sedenion-valued kernel. The shipped 1D tool computes a fixed, center-weighted sum of the series (exact closed form in the docs), with its stability bound |C[f]| ≤ M·‖f‖₁ proved in Lean 4. Experimental: not validated as a structural signal.</p>
+          <h3>Two families, one interface</h3>
+          <p>Cayley-Dickson algebras from sedenions (16D) to CD256, and positive-signature Clifford algebras Cl(4,0) to Cl(8,0). Pick the family with the <code>framework</code> argument and compare.</p>
         </div>
         <div class="foundation-cell fade-in">
           <span class="foundation-num">CODE_02</span>
-          <h3>Bilateral Oracle</h3>
-          <p>High-precision check for zero divisor pairs P·Q=0 ∧ Q·P=0. Runnable in Cayley-Dickson or Clifford framework via the <code>framework</code> argument — compare both to surface structural divergence.</p>
+          <h3>A zero test that scales</h3>
+          <p>A product counts as zero when it is below 10⁻¹⁵ of |P|·|Q|, so rescaling the inputs never changes the answer. Tested on exact zero divisors from 10⁻³ to 10³ in every dimension.</p>
         </div>
         <div class="foundation-cell fade-in">
           <span class="foundation-num">CODE_03</span>
-          <h3>Zero Divisor Transmission Protocol</h3>
-          <p>Lifts a 16D input through the six verified bilateral gateways to 256D via recursive dimensional expansion, and reports each gateway's magnitude plus a convergence score across the six. Each magnitude has an exact closed form in the input components that does not involve the zero-divisor property. Experimental: not validated as a structural signal.</p>
+          <h3>Checked against known results</h3>
+          <p>The search reproduces the 42 sedenion assessors from the literature and a Lean-verified zero-divisor pair, and every product table is checked against two independent implementations.</p>
         </div>
       </div>
     </div>
@@ -259,24 +253,24 @@
   <section id="tools" style="background: var(--bg-alt);">
     <div class="container">
       <div class="section-label">MCP Tools</div>
-      <h2 class="section-title">The Analytical Suite.</h2>
-      <p class="section-desc">Tools that dispatch on verified algebraic objects. No label-based heuristics at the core layer.</p>
+      <h2 class="section-title">The Algebra Tools.</h2>
+      <p class="section-desc">Three tools, each returning a provenance record: version, algorithm, dimension, framework, threshold and an input hash.</p>
 
       <div class="grid grid-3">
         <div class="card fade-in">
-          <div class="tool-tag">ALGEBRAIC</div>
-          <h3>detect_patterns</h3>
-          <p>Checks a series for linear, geometric, Fibonacci-type and polynomial patterns and for symmetry. G2/E8 family checks are reported separately, flagged experimental and not validated.</p>
+          <div class="tool-tag">ARITHMETIC</div>
+          <h3>compute_high_dimensional</h3>
+          <p>Multiply, add, conjugate and take norms of 16D to 256D elements in either family, with all coefficients returned.</p>
         </div>
         <div class="card fade-in">
-          <div class="tool-tag">FINANCIAL</div>
-          <h3>analyze_dataset</h3>
-          <p>Structural measurements in one call: 1D Chavez Transform value + six-gateway ZDTP cascade to 256D. Returns convergence score and per-gateway magnitudes; regime classification is withheld pending a validated detector. Both measurements are experimental. Accepts close-price list or OHLCV dict; minimum 16 data points.</p>
+          <div class="tool-tag">CHECK</div>
+          <h3>verify_bilateral_oracle</h3>
+          <p>Is P·Q = 0 and Q·P = 0? Reports both products and both one-sided answers, so one-sided zero divisors (common in Clifford algebras) show as such.</p>
         </div>
         <div class="card fade-in">
-          <div class="tool-tag">TRANSMISSION</div>
-          <h3>zdtp_transmit</h3>
-          <p>Transmit 16D data through the six canonical gateways (S1, S2, S3A, S3B, S4, S5), each re-checked as a bilateral zero divisor at 10⁻¹⁵ before use. Returns per-gateway 256D magnitudes. Experimental.</p>
+          <div class="tool-tag">SEARCH</div>
+          <h3>search_zero_divisors</h3>
+          <p>Every two-term zero divisor (e<sub>i</sub> ± e<sub>j</sub>)(e<sub>k</sub> ± e<sub>l</sub>) in an algebra, found exactly from the multiplication table: counts, index pairs and the pairs themselves. Fix P to list what annihilates it.</p>
         </div>
       </div>
     </div>
@@ -284,25 +278,25 @@
 
   <section id="profiles">
     <div class="container">
-      <div class="section-label">Domain Projections</div>
-      <h2 class="section-title">Pluggable Intelligence.</h2>
-      <p class="section-desc">Universal algebra remains Lean-anchored. Domain projections map the core to specialized fields via versioned manifests.</p>
+      <div class="section-label">Profiles</div>
+      <h2 class="section-title">Two Tool Sets.</h2>
+      <p class="section-desc">Each session runs in one profile, and the profile decides which tools it sees. The newsroom profile is separate and uses plain statistics only.</p>
 
       <div class="grid grid-3">
         <div class="card fade-in">
           <div class="mono" style="color:var(--accent); margin-bottom:8px">PRO-01</div>
-          <h3>Quant Equity</h3>
-          <p>Measured structural quantities for price data: Chavez Transform value, six-gateway ZDTP cascade, convergence score and gateway magnitudes, plus standard technical indicators. OHLCV data mapped to sedenion gateways.</p>
+          <h3>Algebra</h3>
+          <p>Zero-divisor computing from 16D to 256D in Cayley-Dickson and Clifford algebras: arithmetic, an exact bilateral check and an exact search. Computation only: no interpretation of data.</p>
         </div>
         <div class="card fade-in">
           <div class="mono" style="color:var(--accent); margin-bottom:8px">PRO-02</div>
-          <h3>Journalism</h3>
-          <p>Measured structural quantities for gathered public-records data, such as FEC campaign finance. Reports what was computed; makes no interpretive verdicts.</p>
+          <h3>Journalism (Newsroom)</h3>
+          <p>Structured, reproducible checks on public and private records, from FEC filings to state, county and city campaign finance: reconciliation to published totals, pre-registered peer comparisons, tests and an audit trail. Reports how unusual a result is, never why.</p>
         </div>
         <div class="card fade-in">
           <div class="mono" style="color:var(--accent); margin-bottom:8px">PRO-03</div>
-          <h3>General Data</h3>
-          <p>Measured structural quantities for any numeric series or table, with no domain-specific interpretation.</p>
+          <h3>Custom</h3>
+          <p>A server built for one organization's data and questions, the way the newsroom profile was built for reporters. Available on Commercial and Enterprise plans.</p>
         </div>
       </div>
     </div>
@@ -310,107 +304,46 @@
 
   <section id="pricing" style="background: var(--bg-alt);">
     <div class="container">
-      <div class="section-label" style="text-align:center;">Subscription Plans</div>
-      <h2 class="section-title" style="text-align:center;">Depth of Analysis.</h2>
-      <p class="section-desc" style="text-align:center; margin-left:auto; margin-right:auto;">Select the tier that matches your required analytical throughput.</p>
+      <div class="section-label" style="text-align:center;">Plans</div>
+      <h2 class="section-title" style="text-align:center;">AI Should Be Cheap.</h2>
+      <p class="section-desc" style="text-align:center; margin-left:auto; margin-right:auto;">The computing runs on your own machine, so the plans can cost what a tool should.</p>
 
-      <div class="pricing-toggle">
-        <span class="toggle-label active" id="label-core" onclick="togglePricing(false)">Core / Research</span>
-        <div class="toggle-switch" id="pricing-toggle" onclick="togglePricing()">
-          <div class="toggle-knob"></div>
-        </div>
-        <span class="toggle-label" id="label-quant" onclick="togglePricing(true)">Quant Equity</span>
-      </div>
-
-      <!-- CORE GRID -->
-      <div class="grid grid-4" id="grid-core">
+      <div class="grid grid-3" id="grid-core">
         <div class="price-card fade-in">
-          <div class="price-tier">Individual</div>
-          <div class="price-amount">$50<span>/mo</span></div>
+          <div class="price-tier">Academic</div>
+          <div class="price-amount">$10<span>/6 months</span></div>
           <ul class="price-features">
-            <li>25,000 requests/mo</li>
-            <li>Zero divisor detection</li>
-            <li>Pattern analysis</li>
-            <li>Basic visualizations</li>
+            <li>Algebra profile, 16D to 256D</li>
+            <li>Cayley-Dickson and Clifford</li>
+            <li>Exact zero-divisor search</li>
+            <li>75,000 requests a month, all semester</li>
+            <li>Renews every six months; cancel anytime</li>
           </ul>
-          <a href="/create-checkout-session?tier=individual" class="price-btn">Get Started</a>
+          <a href="/create-checkout-session?tier=academic" class="price-btn">Get Started</a>
         </div>
 
         <div class="price-card featured fade-in">
           <div class="price-tier">Journalist</div>
-          <div class="price-amount">$75<span>/mo</span></div>
+          <div class="price-amount">$10<span>/mo</span></div>
           <ul class="price-features">
-            <li>50,000 requests/mo</li>
-            <li>Measured structural quantities</li>
-            <li>Public-records data support</li>
-            <li>Journalism profile access</li>
+            <li>Newsroom profile: reconcile, compare, test</li>
+            <li>FEC and local campaign-finance data</li>
+            <li>Methods note and audit trail</li>
+            <li>50,000 requests a month</li>
           </ul>
           <a href="/create-checkout-session?tier=journalist" class="price-btn">Get Started</a>
         </div>
 
         <div class="price-card fade-in">
-          <div class="price-tier">Academic</div>
-          <div class="price-amount">$100<span>/mo</span></div>
+          <div class="price-tier">Commercial &amp; Enterprise</div>
+          <div class="price-amount">Custom</div>
           <ul class="price-features">
-            <li>75,000 requests/mo</li>
-            <li>Research collaboration</li>
-            <li>General Data profile access</li>
+            <li>A custom MCP server for your data</li>
+            <li>Built like the newsroom profile: tested, reproducible, documented</li>
+            <li>Algebra and newsroom profiles included</li>
           </ul>
-          <a href="/create-checkout-session?tier=academic" class="price-btn">Get Started</a>
+          <a href="mailto:paul@chavezailabs.com?subject=Custom%20CAILculator%20server" class="price-btn">Contact Us</a>
         </div>
-
-        <div class="price-card fade-in">
-          <div class="price-tier">Commercial</div>
-          <div class="price-amount">$250<span>/mo</span></div>
-          <ul class="price-features">
-            <li>250,000 requests/mo</li>
-            <li>Priority support</li>
-          </ul>
-          <a href="/create-checkout-session?tier=commercial" class="price-btn">Get Started</a>
-        </div>
-      </div>
-
-      <!-- QUANT GRID -->
-      <div class="grid grid-3 hide" id="grid-quant">
-        <div class="price-card fade-in">
-          <div class="price-tier">Explorer</div>
-          <div class="price-amount">$599<span>/mo</span></div>
-          <ul class="price-features">
-            <li>100,000 requests/mo</li>
-            <li>Structural measurements (analyze_dataset)</li>
-            <li>Full ZDTP cascade to 256D</li>
-            <li>Quant Equity profile access</li>
-          </ul>
-          <a href="/create-checkout-session?tier=quant_explorer" class="price-btn">Get Started</a>
-        </div>
-
-        <div class="price-card featured fade-in">
-          <div class="price-tier">Professional</div>
-          <div class="price-amount">$1,499<span>/mo</span></div>
-          <ul class="price-features">
-            <li>500,000 requests/mo</li>
-            <li>High-throughput structural analysis</li>
-            <li>Custom pattern analysis</li>
-            <li>Priority support</li>
-          </ul>
-          <a href="/create-checkout-session?tier=quant_professional" class="price-btn">Get Started</a>
-        </div>
-
-        <div class="price-card fade-in">
-          <div class="price-tier">Elite</div>
-          <div class="price-amount">$3,499<span>/mo</span></div>
-          <ul class="price-features">
-            <li>Unlimited requests</li>
-            <li>Strategy sessions</li>
-            <li>Dedicated support</li>
-          </ul>
-          <a href="/create-checkout-session?tier=quant_elite" class="price-btn">Get Started</a>
-        </div>
-      </div>
-
-      <div class="fade-in" style="text-align:center; margin-top:48px; font-size:14px; color:var(--text-muted); padding:24px; border-top: 1px solid var(--border);">
-        <span style="font-size:18px; margin-right:8px;">🎓</span>
-        <strong>Student Discount:</strong> Use your <strong>.edu</strong> email address to <a href="mailto:paul@chavezailabs.com?subject=Student Discount Inquiry" style="color:var(--accent); font-weight:700;">Contact Sales</a> for a discount code.
       </div>
     </div>
   </section>
@@ -423,7 +356,7 @@
             <div class="logo-mark"></div>
             CAILculator
           </a>
-          <p>Applied Pathological Mathematics. High-dimensional mathematical analysis for AI agents.</p>
+          <p>Applied Pathological Mathematics. Zero-divisor computing for AI agents.</p>
           <div style="margin-top:16px; font-family:'DM Mono'; font-size:11px; color:var(--accent-teal); font-weight:600;">"Better math, less suffering."</div>
         </div>
         <div class="footer-col">
@@ -459,30 +392,6 @@
   </footer>
 
   <script>
-    function togglePricing(forceQuant) {
-      const toggle = document.getElementById('pricing-toggle');
-      const gridCore = document.getElementById('grid-core');
-      const gridQuant = document.getElementById('grid-quant');
-      const labelCore = document.getElementById('label-core');
-      const labelQuant = document.getElementById('label-quant');
-      
-      const isQuant = forceQuant !== undefined ? forceQuant : !toggle.classList.contains('active');
-      
-      if (isQuant) {
-        toggle.classList.add('active');
-        gridCore.classList.add('hide');
-        gridQuant.classList.add('show');
-        labelCore.classList.remove('active');
-        labelQuant.classList.add('active');
-      } else {
-        toggle.classList.remove('active');
-        gridCore.classList.remove('hide');
-        gridQuant.classList.remove('show');
-        labelCore.classList.add('active');
-        labelQuant.classList.remove('active');
-      }
-    }
-
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {

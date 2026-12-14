@@ -139,7 +139,7 @@
   },
   "verification": "recorded",
   "source": "AIEX-272; live server 2026-09-22",
-  "notes": "Placeholder anchor pair (e4 + e11) x (e6 + e9), Canonical Six pattern 3 (S3A). AIEX-272 reports it confirmed at 16D and 64D. Kept 'recorded' until Paul confirms this is the pattern he verified by hand (handoff open item 1), then upgrade to 'hand'.",
+  "notes": "Placeholder anchor pair (e4 + e11) x (e6 + e9), Canonical Six pattern 3 (S3A). AIEX-272 reports it confirmed at 16D and 64D. Kept 'recorded' until Paul confirms this is the pattern he verified by hand (handoff open item 1), then upgrade to 'hand'. Input hash re-pinned in 3.0.0: the hashed inputs now include the framework.",
   "agreement_group": "cd64_s3a_positive",
   "expected": {
     "success": true,
@@ -151,5 +151,6 @@
     "PQ_norm": 1e-15,
     "QP_norm": 1e-15
   },
-  "expected_input_hash": "sha256:19d0635c6e7c53d925517cff4bffdb079c26122cbe250fe8b16dbf105fd00bc1"
+  "expected_input_hash": "sha256:d9ba31f777d1524078ae3f90b0edd192ff912174864d5448183c753be49b5269",
+  "profile": "algebra"
 }

@@ -1,9 +1,9 @@
 """
-CAILculator MCP - Production Engine v2.2.1
+CAILculator MCP - Production Engine v3.0.0
 Universal high-precision mathematical data analysis
 """
 
-__version__ = "2.2.1"
+__version__ = "3.0.0"
 
 from .server import MCPServer, main
 

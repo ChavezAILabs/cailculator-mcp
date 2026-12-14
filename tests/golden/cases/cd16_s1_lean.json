@@ -43,7 +43,7 @@
   },
   "verification": "lean",
   "source": "lean/BilateralCollapse.lean, theorem Pattern1_CD4 (P1 4 = e1 + e14, Q1 4 = e3 + e12, CD 4 = sedenions)",
-  "notes": "The only Canonical Six pattern with a Lean proof in this repo. Bilateral: PQ = 0 and QP = 0 exactly.",
+  "notes": "The only Canonical Six pattern with a Lean proof in this repo. Bilateral: PQ = 0 and QP = 0 exactly. Input hash re-pinned in 3.0.0: the hashed inputs now include the framework.",
   "agreement_group": "cd16_s1",
   "expected": {
     "success": true,
@@ -55,5 +55,6 @@
     "PQ_norm": 1e-15,
     "QP_norm": 1e-15
   },
-  "expected_input_hash": "sha256:b2012d1de18d1d3a32e601429e63dc5667d64272ac17734f4500adbadfd83550"
+  "expected_input_hash": "sha256:e27656c3a74cd900628dd998363485973b357a8e37bdee24d1b4a6ffd8a0f4ca",
+  "profile": "algebra"
 }

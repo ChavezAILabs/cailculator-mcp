@@ -101,5 +101,6 @@
       "signature": "Cl(5,0)"
     }
   },
-  "expected_input_hash": "sha256:2f4c5db74a54b27538751524dc9989c3fa2e85c8f635533f67c007c919c71d85"
+  "expected_input_hash": "sha256:2f4c5db74a54b27538751524dc9989c3fa2e85c8f635533f67c007c919c71d85",
+  "profile": "algebra"
 }

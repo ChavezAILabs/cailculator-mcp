@@ -1,0 +1,2223 @@
+{
+ "meta": {
+  "source": "OpenFEC API (api.open.fec.gov/v1)",
+  "fetched": "2026-12-10",
+  "period": "receipts dated 2025-01-01 to 2025-12-31; reports with coverage ending in 2025"
+ },
+ "committees": {
+  "C90000001": {
+   "name": "SUBJECT COMMITTEE FOR SENATE",
+   "candidate_ids": [
+    "S9XX00001"
+   ],
+   "designation": "P"
+  },
+  "C90000005": {
+   "name": "COMMITTEE C90000005",
+   "candidate_ids": [
+    "S9XX00002"
+   ],
+   "designation": "P"
+  },
+  "C90000006": {
+   "name": "COMMITTEE C90000006",
+   "candidate_ids": [
+    "S9XX00003"
+   ],
+   "designation": "P"
+  },
+  "C90000007": {
+   "name": "COMMITTEE C90000007",
+   "candidate_ids": [
+    "S9XX00004"
+   ],
+   "designation": "P"
+  },
+  "C90000008": {
+   "name": "COMMITTEE C90000008",
+   "candidate_ids": [
+    "S9XX00005"
+   ],
+   "designation": "P"
+  },
+  "C90000009": {
+   "name": "COMMITTEE C90000009",
+   "candidate_ids": [
+    "S9XX00006"
+   ],
+   "designation": "P"
+  },
+  "C90000010": {
+   "name": "COMMITTEE C90000010",
+   "candidate_ids": [
+    "S9XX00007"
+   ],
+   "designation": "P"
+  },
+  "C90000011": {
+   "name": "COMMITTEE C90000011",
+   "candidate_ids": [
+    "S9XX00008"
+   ],
+   "designation": "P"
+  },
+  "C90000012": {
+   "name": "COMMITTEE C90000012",
+   "candidate_ids": [
+    "S9XX00009"
+   ],
+   "designation": "P"
+  },
+  "C90000013": {
+   "name": "COMMITTEE C90000013",
+   "candidate_ids": [
+    "S9XX00010"
+   ],
+   "designation": "P"
+  },
+  "C90000014": {
+   "name": "COMMITTEE C90000014",
+   "candidate_ids": [
+    "S9XX00011"
+   ],
+   "designation": "P"
+  },
+  "C90000015": {
+   "name": "COMMITTEE C90000015",
+   "candidate_ids": [
+    "S9XX00012"
+   ],
+   "designation": "P"
+  },
+  "C90000016": {
+   "name": "COMMITTEE C90000016",
+   "candidate_ids": [
+    "S9XX00013"
+   ],
+   "designation": "P"
+  },
+  "C90000017": {
+   "name": "COMMITTEE C90000017",
+   "candidate_ids": [
+    "S9XX00014",
+    "S9XX00015"
+   ],
+   "designation": "P"
+  },
+  "C90000018": {
+   "name": "COMMITTEE C90000018",
+   "candidate_ids": [
+    "S9XX00016"
+   ],
+   "designation": "P"
+  },
+  "C90000019": {
+   "name": "COMMITTEE C90000019",
+   "candidate_ids": [
+    "S9XX00017"
+   ],
+   "designation": "P"
+  },
+  "C90000020": {
+   "name": "COMMITTEE C90000020",
+   "candidate_ids": [
+    "S9XX00018"
+   ],
+   "designation": "P"
+  },
+  "C90000021": {
+   "name": "COMMITTEE C90000021",
+   "candidate_ids": [
+    "S9XX00019"
+   ],
+   "designation": "P"
+  },
+  "C90000022": {
+   "name": "COMMITTEE C90000022",
+   "candidate_ids": [
+    "S9XX00020",
+    "S9XX00021"
+   ],
+   "designation": "P"
+  },
+  "C90000023": {
+   "name": "COMMITTEE C90000023",
+   "candidate_ids": [
+    "S9XX00022"
+   ],
+   "designation": "P"
+  },
+  "C90000024": {
+   "name": "COMMITTEE C90000024",
+   "candidate_ids": [
+    "S9XX00023"
+   ],
+   "designation": "P"
+  },
+  "C90000025": {
+   "name": "COMMITTEE C90000025",
+   "candidate_ids": [
+    "S9XX00024"
+   ],
+   "designation": "P"
+  },
+  "C90000026": {
+   "name": "COMMITTEE C90000026",
+   "candidate_ids": [
+    "S9XX00025"
+   ],
+   "designation": "P"
+  },
+  "C90000027": {
+   "name": "COMMITTEE C90000027",
+   "candidate_ids": [
+    "S9XX00026",
+    "S9XX00027"
+   ],
+   "designation": "P"
+  },
+  "C90000028": {
+   "name": "COMMITTEE C90000028",
+   "candidate_ids": [
+    "S9XX00028"
+   ],
+   "designation": "P"
+  },
+  "C90000029": {
+   "name": "COMMITTEE C90000029",
+   "candidate_ids": [
+    "S9XX00029"
+   ],
+   "designation": "P"
+  },
+  "C90000030": {
+   "name": "COMMITTEE C90000030",
+   "candidate_ids": [
+    "S9XX00030",
+    "S9XX00031"
+   ],
+   "designation": "P"
+  },
+  "C90000031": {
+   "name": "COMMITTEE C90000031",
+   "candidate_ids": [
+    "S9XX00032"
+   ],
+   "designation": "P"
+  },
+  "C90000032": {
+   "name": "COMMITTEE C90000032",
+   "candidate_ids": [
+    "S9XX00033"
+   ],
+   "designation": "P"
+  },
+  "C90000033": {
+   "name": "COMMITTEE C90000033",
+   "candidate_ids": [
+    "S9XX00034"
+   ],
+   "designation": "P"
+  },
+  "C90000034": {
+   "name": "COMMITTEE C90000034",
+   "candidate_ids": [
+    "S9XX00035"
+   ],
+   "designation": "P"
+  },
+  "C90000035": {
+   "name": "COMMITTEE C90000035",
+   "candidate_ids": [
+    "S9XX00036"
+   ],
+   "designation": "P"
+  }
+ },
+ "reports": {
+  "C90000001": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000025,
+    "total_receipts_period": 26152.58,
+    "individual_itemized_contributions_period": "11562.25",
+    "individual_unitemized_contributions_period": "2858.72",
+    "total_individual_contributions_period": "14420.97",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 11000.0,
+    "transfers_from_other_authorized_committee_period": 731.61,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000050,
+    "total_receipts_period": 376712.66,
+    "individual_itemized_contributions_period": "100143.50",
+    "individual_unitemized_contributions_period": "249569.16",
+    "total_individual_contributions_period": "349712.66",
+    "political_party_committee_contributions_period": 3500.0,
+    "other_political_committee_contributions_period": 23500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000081,
+    "total_receipts_period": 456038.76,
+    "individual_itemized_contributions_period": "63138.75",
+    "individual_unitemized_contributions_period": "210957.26",
+    "total_individual_contributions_period": "274096.01",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 13505.0,
+    "transfers_from_other_authorized_committee_period": 168437.75,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000102,
+    "total_receipts_period": 295316.33,
+    "individual_itemized_contributions_period": "44056.75",
+    "individual_unitemized_contributions_period": "21269.90",
+    "total_individual_contributions_period": "65326.65",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 51500.0,
+    "transfers_from_other_authorized_committee_period": 178408.08,
+    "other_receipts_period": 81.6,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000005": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000003,
+    "total_receipts_period": 174373.35,
+    "individual_itemized_contributions_period": "109840.00",
+    "individual_unitemized_contributions_period": "4726.18",
+    "total_individual_contributions_period": "114566.18",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 54300.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 5507.17,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000041,
+    "total_receipts_period": 476340.03,
+    "individual_itemized_contributions_period": "330632.51",
+    "individual_unitemized_contributions_period": "29830.71",
+    "total_individual_contributions_period": "360463.22",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 109500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 6376.81,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000065,
+    "total_receipts_period": 170464.05,
+    "individual_itemized_contributions_period": "132652.00",
+    "individual_unitemized_contributions_period": "1829.05",
+    "total_individual_contributions_period": "134481.05",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 25500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 10483.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000091,
+    "total_receipts_period": 127512.09,
+    "individual_itemized_contributions_period": "55945.64",
+    "individual_unitemized_contributions_period": "588.49",
+    "total_individual_contributions_period": "56534.13",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 60500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 10477.96,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000006": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000028,
+    "total_receipts_period": 638150.19,
+    "individual_itemized_contributions_period": "366349.53",
+    "individual_unitemized_contributions_period": "226300.66",
+    "total_individual_contributions_period": "592650.19",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000056,
+    "total_receipts_period": 786840.65,
+    "individual_itemized_contributions_period": "533305.45",
+    "individual_unitemized_contributions_period": "84407.10",
+    "total_individual_contributions_period": "617712.55",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 161800.0,
+    "transfers_from_other_authorized_committee_period": 7328.1,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000074,
+    "total_receipts_period": 288585.14,
+    "individual_itemized_contributions_period": "124506.53",
+    "individual_unitemized_contributions_period": "114095.93",
+    "total_individual_contributions_period": "238602.46",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 34500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 6000.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000095,
+    "total_receipts_period": 367797.62,
+    "individual_itemized_contributions_period": "164960.39",
+    "individual_unitemized_contributions_period": "128459.90",
+    "total_individual_contributions_period": "293420.29",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 68250.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000007": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000027,
+    "total_receipts_period": 53774.99,
+    "individual_itemized_contributions_period": "5575.00",
+    "individual_unitemized_contributions_period": "10.42",
+    "total_individual_contributions_period": "5585.42",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 16500.0,
+    "transfers_from_other_authorized_committee_period": 19553.26,
+    "other_receipts_period": 12136.31,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000030,
+    "total_receipts_period": 86647.67,
+    "individual_itemized_contributions_period": "39125.00",
+    "individual_unitemized_contributions_period": "9.93",
+    "total_individual_contributions_period": "39134.93",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 2512.74,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000060,
+    "total_receipts_period": 45311.59,
+    "individual_itemized_contributions_period": "13975.00",
+    "individual_unitemized_contributions_period": "28.41",
+    "total_individual_contributions_period": "14003.41",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 23000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 8308.18,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000090,
+    "total_receipts_period": 75910.27,
+    "individual_itemized_contributions_period": "23075.00",
+    "individual_unitemized_contributions_period": "134.16",
+    "total_individual_contributions_period": "23209.16",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 7701.11,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000008": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000011,
+    "total_receipts_period": 3885477.0,
+    "individual_itemized_contributions_period": "942849.44",
+    "individual_unitemized_contributions_period": "2920052.36",
+    "total_individual_contributions_period": "3862901.80",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000037,
+    "total_receipts_period": 3158462.28,
+    "individual_itemized_contributions_period": "1135048.88",
+    "individual_unitemized_contributions_period": "2020906.10",
+    "total_individual_contributions_period": "3155954.98",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 2500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000077,
+    "total_receipts_period": 2647359.23,
+    "individual_itemized_contributions_period": "1209686.28",
+    "individual_unitemized_contributions_period": "1426620.18",
+    "total_individual_contributions_period": "2636306.46",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 2000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 1652.51,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000105,
+    "total_receipts_period": 12511874.43,
+    "individual_itemized_contributions_period": "3558005.55",
+    "individual_unitemized_contributions_period": "8905240.20",
+    "total_individual_contributions_period": "12463245.75",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 12000.0,
+    "transfers_from_other_authorized_committee_period": 30402.07,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000009": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000016,
+    "total_receipts_period": 104260.17,
+    "individual_itemized_contributions_period": "56900.06",
+    "individual_unitemized_contributions_period": "37368.60",
+    "total_individual_contributions_period": "94268.66",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 5000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000114,
+    "total_receipts_period": 22228.83,
+    "individual_itemized_contributions_period": "18235.50",
+    "individual_unitemized_contributions_period": "2920.33",
+    "total_individual_contributions_period": "21155.83",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 1000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000082,
+    "total_receipts_period": 54219.98,
+    "individual_itemized_contributions_period": "2340.00",
+    "individual_unitemized_contributions_period": "1534.50",
+    "total_individual_contributions_period": "3874.50",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 25000.0,
+    "other_receipts_period": 17391.83,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000104,
+    "total_receipts_period": 18597.03,
+    "individual_itemized_contributions_period": "7320.00",
+    "individual_unitemized_contributions_period": "1251.00",
+    "total_individual_contributions_period": "8571.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 10000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 26.03,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000010": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000007,
+    "total_receipts_period": 73383.53,
+    "individual_itemized_contributions_period": "24156.50",
+    "individual_unitemized_contributions_period": "25046.74",
+    "total_individual_contributions_period": "49203.24",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 17000.0,
+    "other_receipts_period": 7180.29,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000034,
+    "total_receipts_period": 61663.6,
+    "individual_itemized_contributions_period": "42661.50",
+    "individual_unitemized_contributions_period": "5617.10",
+    "total_individual_contributions_period": "48278.60",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 7000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 6385.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000062,
+    "total_receipts_period": 52798.62,
+    "individual_itemized_contributions_period": "16884.50",
+    "individual_unitemized_contributions_period": "8018.65",
+    "total_individual_contributions_period": "24903.15",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 18500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 9395.47,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000094,
+    "total_receipts_period": 33425.17,
+    "individual_itemized_contributions_period": "7500.50",
+    "individual_unitemized_contributions_period": "4554.50",
+    "total_individual_contributions_period": "12055.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 11500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 9870.17,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000011": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000006,
+    "total_receipts_period": 115083.25,
+    "individual_itemized_contributions_period": "47046.50",
+    "individual_unitemized_contributions_period": "4736.75",
+    "total_individual_contributions_period": "51783.25",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 10000.0,
+    "transfers_from_other_authorized_committee_period": 53000.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000042,
+    "total_receipts_period": 302751.27,
+    "individual_itemized_contributions_period": "147589.24",
+    "individual_unitemized_contributions_period": "85979.03",
+    "total_individual_contributions_period": "233568.27",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 10500.0,
+    "transfers_from_other_authorized_committee_period": 58000.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000072,
+    "total_receipts_period": 194624.1,
+    "individual_itemized_contributions_period": "184076.24",
+    "individual_unitemized_contributions_period": "6887.38",
+    "total_individual_contributions_period": "190963.62",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 3500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000112,
+    "total_receipts_period": 464697.66,
+    "individual_itemized_contributions_period": "320345.74",
+    "individual_unitemized_contributions_period": "6617.93",
+    "total_individual_contributions_period": "326963.67",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 39500.0,
+    "transfers_from_other_authorized_committee_period": 98233.99,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000012": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000024,
+    "total_receipts_period": 254218.61,
+    "individual_itemized_contributions_period": "171637.89",
+    "individual_unitemized_contributions_period": "77564.72",
+    "total_individual_contributions_period": "249202.61",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 5000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000046,
+    "total_receipts_period": 244586.39,
+    "individual_itemized_contributions_period": "148549.25",
+    "individual_unitemized_contributions_period": "85302.78",
+    "total_individual_contributions_period": "233852.03",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 5000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000137,
+    "total_receipts_period": 433648.9,
+    "individual_itemized_contributions_period": "217299.17",
+    "individual_unitemized_contributions_period": "197260.85",
+    "total_individual_contributions_period": "414560.02",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 15000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000113,
+    "total_receipts_period": 295423.82,
+    "individual_itemized_contributions_period": "162192.86",
+    "individual_unitemized_contributions_period": "116230.96",
+    "total_individual_contributions_period": "278423.82",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 17000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000013": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000014,
+    "total_receipts_period": 182661.15,
+    "individual_itemized_contributions_period": "98156.00",
+    "individual_unitemized_contributions_period": "32864.32",
+    "total_individual_contributions_period": "131020.32",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 24500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 27140.83,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000036,
+    "total_receipts_period": 358975.52,
+    "individual_itemized_contributions_period": "280952.38",
+    "individual_unitemized_contributions_period": "9893.48",
+    "total_individual_contributions_period": "290845.86",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 62000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 6099.66,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000070,
+    "total_receipts_period": 346021.45,
+    "individual_itemized_contributions_period": "241081.74",
+    "individual_unitemized_contributions_period": "5165.50",
+    "total_individual_contributions_period": "246247.24",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 72797.21,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 26977.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000100,
+    "total_receipts_period": 100440.37,
+    "individual_itemized_contributions_period": "52165.00",
+    "individual_unitemized_contributions_period": "2815.25",
+    "total_individual_contributions_period": "54980.25",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 39250.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 6130.02,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000014": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000048,
+    "total_receipts_period": 39123.79,
+    "individual_itemized_contributions_period": "17270.02",
+    "individual_unitemized_contributions_period": "8853.77",
+    "total_individual_contributions_period": "26123.79",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 13000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000053,
+    "total_receipts_period": 38988.37,
+    "individual_itemized_contributions_period": "11738.24",
+    "individual_unitemized_contributions_period": "18250.13",
+    "total_individual_contributions_period": "29988.37",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 9000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000079,
+    "total_receipts_period": 46173.91,
+    "individual_itemized_contributions_period": "23186.35",
+    "individual_unitemized_contributions_period": "16082.22",
+    "total_individual_contributions_period": "39268.57",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 3500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000127,
+    "total_receipts_period": 42587.24,
+    "individual_itemized_contributions_period": "22171.10",
+    "individual_unitemized_contributions_period": "14416.14",
+    "total_individual_contributions_period": "36587.24",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 6000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000015": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000009,
+    "total_receipts_period": 230808.43,
+    "individual_itemized_contributions_period": "36533.52",
+    "individual_unitemized_contributions_period": "165.89",
+    "total_individual_contributions_period": "36699.41",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 93500.0,
+    "transfers_from_other_authorized_committee_period": 83200.0,
+    "other_receipts_period": 5534.94,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000031,
+    "total_receipts_period": 208415.68,
+    "individual_itemized_contributions_period": "85398.50",
+    "individual_unitemized_contributions_period": "292.12",
+    "total_individual_contributions_period": "85690.62",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 117000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 5705.77,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000067,
+    "total_receipts_period": 358758.47,
+    "individual_itemized_contributions_period": "59225.00",
+    "individual_unitemized_contributions_period": "348.34",
+    "total_individual_contributions_period": "59573.34",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 67500.0,
+    "transfers_from_other_authorized_committee_period": 217597.38,
+    "other_receipts_period": 5887.19,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000101,
+    "total_receipts_period": 189337.8,
+    "individual_itemized_contributions_period": "34465.00",
+    "individual_unitemized_contributions_period": "617.16",
+    "total_individual_contributions_period": "35082.16",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 81500.0,
+    "transfers_from_other_authorized_committee_period": 45314.13,
+    "other_receipts_period": 15425.68,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000016": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000020,
+    "total_receipts_period": 930519.2,
+    "individual_itemized_contributions_period": "215081.63",
+    "individual_unitemized_contributions_period": "597509.07",
+    "total_individual_contributions_period": "812590.70",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 18000.0,
+    "transfers_from_other_authorized_committee_period": 79000.0,
+    "other_receipts_period": 20910.17,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000055,
+    "total_receipts_period": 1110795.51,
+    "individual_itemized_contributions_period": "316273.18",
+    "individual_unitemized_contributions_period": "626219.60",
+    "total_individual_contributions_period": "942492.78",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 18500.0,
+    "transfers_from_other_authorized_committee_period": 124000.0,
+    "other_receipts_period": 25800.93,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000066,
+    "total_receipts_period": 678896.64,
+    "individual_itemized_contributions_period": "225288.21",
+    "individual_unitemized_contributions_period": "397382.01",
+    "total_individual_contributions_period": "622670.22",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 2000.0,
+    "transfers_from_other_authorized_committee_period": 44184.57,
+    "other_receipts_period": 9187.72,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000096,
+    "total_receipts_period": 806792.16,
+    "individual_itemized_contributions_period": "289172.82",
+    "individual_unitemized_contributions_period": "392648.11",
+    "total_individual_contributions_period": "681820.93",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 24500.0,
+    "transfers_from_other_authorized_committee_period": 57000.0,
+    "other_receipts_period": 42143.23,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000017": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000002,
+    "total_receipts_period": 800015.61,
+    "individual_itemized_contributions_period": "237710.89",
+    "individual_unitemized_contributions_period": "5373.40",
+    "total_individual_contributions_period": "243084.29",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 66000.0,
+    "transfers_from_other_authorized_committee_period": 457163.88,
+    "other_receipts_period": 33767.44,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000058,
+    "total_receipts_period": 1127636.6,
+    "individual_itemized_contributions_period": "276227.28",
+    "individual_unitemized_contributions_period": "2319.63",
+    "total_individual_contributions_period": "278546.91",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 225760.0,
+    "transfers_from_other_authorized_committee_period": 588264.16,
+    "other_receipts_period": 35065.53,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000086,
+    "total_receipts_period": 682473.21,
+    "individual_itemized_contributions_period": "131756.57",
+    "individual_unitemized_contributions_period": "3397.14",
+    "total_individual_contributions_period": "135153.71",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 66500.0,
+    "transfers_from_other_authorized_committee_period": 443805.42,
+    "other_receipts_period": 36890.03,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000092,
+    "total_receipts_period": 567445.92,
+    "individual_itemized_contributions_period": "159822.89",
+    "individual_unitemized_contributions_period": "2993.99",
+    "total_individual_contributions_period": "162816.88",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 95750.0,
+    "transfers_from_other_authorized_committee_period": 270490.33,
+    "other_receipts_period": 37924.91,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000018": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000012,
+    "total_receipts_period": 112602.13,
+    "individual_itemized_contributions_period": "20198.00",
+    "individual_unitemized_contributions_period": "370.55",
+    "total_individual_contributions_period": "20568.55",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 38000.0,
+    "transfers_from_other_authorized_committee_period": 41400.63,
+    "other_receipts_period": 12632.95,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000083,
+    "total_receipts_period": 224372.29,
+    "individual_itemized_contributions_period": "14743.00",
+    "individual_unitemized_contributions_period": "59.81",
+    "total_individual_contributions_period": "14802.81",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 71500.0,
+    "transfers_from_other_authorized_committee_period": 121854.17,
+    "other_receipts_period": 16215.31,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000085,
+    "total_receipts_period": 228734.36,
+    "individual_itemized_contributions_period": "82797.00",
+    "individual_unitemized_contributions_period": "29.24",
+    "total_individual_contributions_period": "82826.24",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45000.0,
+    "transfers_from_other_authorized_committee_period": 54001.26,
+    "other_receipts_period": 46906.86,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000087,
+    "total_receipts_period": 267909.31,
+    "individual_itemized_contributions_period": "16593.00",
+    "individual_unitemized_contributions_period": "34.46",
+    "total_individual_contributions_period": "16627.46",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 56250.0,
+    "transfers_from_other_authorized_committee_period": 154608.07,
+    "other_receipts_period": 40423.78,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000019": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000005,
+    "total_receipts_period": 558238.45,
+    "individual_itemized_contributions_period": "302515.32",
+    "individual_unitemized_contributions_period": "173716.72",
+    "total_individual_contributions_period": "476232.04",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 31500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 49583.63,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000029,
+    "total_receipts_period": 865188.46,
+    "individual_itemized_contributions_period": "420409.60",
+    "individual_unitemized_contributions_period": "257795.41",
+    "total_individual_contributions_period": "678205.01",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 19046.15,
+    "transfers_from_other_authorized_committee_period": 63578.21,
+    "other_receipts_period": 64956.14,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000071,
+    "total_receipts_period": 634641.84,
+    "individual_itemized_contributions_period": "409217.90",
+    "individual_unitemized_contributions_period": "183382.98",
+    "total_individual_contributions_period": "592600.88",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 1000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 38223.02,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000088,
+    "total_receipts_period": 740863.74,
+    "individual_itemized_contributions_period": "441131.25",
+    "individual_unitemized_contributions_period": "136487.77",
+    "total_individual_contributions_period": "577619.02",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 16500.0,
+    "transfers_from_other_authorized_committee_period": 62823.23,
+    "other_receipts_period": 81953.38,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000020": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000004,
+    "total_receipts_period": 1083410.24,
+    "individual_itemized_contributions_period": "540786.48",
+    "individual_unitemized_contributions_period": "403745.53",
+    "total_individual_contributions_period": "944532.01",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 3500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 132954.73,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000035,
+    "total_receipts_period": 1395374.07,
+    "individual_itemized_contributions_period": "704316.21",
+    "individual_unitemized_contributions_period": "556890.39",
+    "total_individual_contributions_period": "1261206.60",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 9750.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 123907.47,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000057,
+    "total_receipts_period": 1877268.6,
+    "individual_itemized_contributions_period": "777741.56",
+    "individual_unitemized_contributions_period": "770808.71",
+    "total_individual_contributions_period": "1548550.27",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 18600.0,
+    "transfers_from_other_authorized_committee_period": 178357.16,
+    "other_receipts_period": 126526.61,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000093,
+    "total_receipts_period": 1617192.74,
+    "individual_itemized_contributions_period": "893253.45",
+    "individual_unitemized_contributions_period": "590572.73",
+    "total_individual_contributions_period": "1483826.18",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 15500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 115016.98,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000021": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000015,
+    "total_receipts_period": 250549.11,
+    "individual_itemized_contributions_period": "109906.58",
+    "individual_unitemized_contributions_period": "84142.53",
+    "total_individual_contributions_period": "194049.11",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 56500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000063,
+    "total_receipts_period": 549743.57,
+    "individual_itemized_contributions_period": "193734.11",
+    "individual_unitemized_contributions_period": "100568.70",
+    "total_individual_contributions_period": "294302.81",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 30000.0,
+    "transfers_from_other_authorized_committee_period": 225440.76,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000064,
+    "total_receipts_period": 567019.21,
+    "individual_itemized_contributions_period": "297582.27",
+    "individual_unitemized_contributions_period": "167075.48",
+    "total_individual_contributions_period": "464657.75",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 30000.0,
+    "transfers_from_other_authorized_committee_period": 72361.46,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000133,
+    "total_receipts_period": 763749.63,
+    "individual_itemized_contributions_period": "284929.38",
+    "individual_unitemized_contributions_period": "162125.53",
+    "total_individual_contributions_period": "447054.91",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 43500.0,
+    "transfers_from_other_authorized_committee_period": 273194.72,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000022": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000010,
+    "total_receipts_period": 164700.74,
+    "individual_itemized_contributions_period": "91540.71",
+    "individual_unitemized_contributions_period": "23916.79",
+    "total_individual_contributions_period": "115457.50",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 18000.0,
+    "transfers_from_other_authorized_committee_period": 29651.24,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000038,
+    "total_receipts_period": 224131.58,
+    "individual_itemized_contributions_period": "62448.46",
+    "individual_unitemized_contributions_period": "97317.77",
+    "total_individual_contributions_period": "159766.23",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 25000.0,
+    "transfers_from_other_authorized_committee_period": 39275.34,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000073,
+    "total_receipts_period": 129880.23,
+    "individual_itemized_contributions_period": "50674.50",
+    "individual_unitemized_contributions_period": "56240.02",
+    "total_individual_contributions_period": "106914.52",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 22750.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000107,
+    "total_receipts_period": 237969.98,
+    "individual_itemized_contributions_period": "152543.87",
+    "individual_unitemized_contributions_period": "41368.97",
+    "total_individual_contributions_period": "193912.84",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 42000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000023": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000001,
+    "total_receipts_period": 37000.0,
+    "individual_itemized_contributions_period": "23400.00",
+    "individual_unitemized_contributions_period": "-400.00",
+    "total_individual_contributions_period": "23000.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 14000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000122,
+    "total_receipts_period": 71426.62,
+    "individual_itemized_contributions_period": "37500.00",
+    "individual_unitemized_contributions_period": "200.00",
+    "total_individual_contributions_period": "37700.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 33500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000124,
+    "total_receipts_period": 126520.91,
+    "individual_itemized_contributions_period": "53900.00",
+    "individual_unitemized_contributions_period": "400.00",
+    "total_individual_contributions_period": "54300.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 33400.0,
+    "transfers_from_other_authorized_committee_period": 38791.29,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000123,
+    "total_receipts_period": 59280.0,
+    "individual_itemized_contributions_period": "29500.00",
+    "individual_unitemized_contributions_period": "0.00",
+    "total_individual_contributions_period": "29500.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 28700.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000024": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000008,
+    "total_receipts_period": 285005.3,
+    "individual_itemized_contributions_period": "146663.33",
+    "individual_unitemized_contributions_period": "48436.37",
+    "total_individual_contributions_period": "195099.70",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 81000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 8905.6,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000040,
+    "total_receipts_period": 393072.46,
+    "individual_itemized_contributions_period": "214855.94",
+    "individual_unitemized_contributions_period": "97278.79",
+    "total_individual_contributions_period": "312134.73",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 76500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 4437.73,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000084,
+    "total_receipts_period": 427754.47,
+    "individual_itemized_contributions_period": "212300.36",
+    "individual_unitemized_contributions_period": "105546.44",
+    "total_individual_contributions_period": "317846.80",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 105398.14,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 4509.53,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000099,
+    "total_receipts_period": 364966.32,
+    "individual_itemized_contributions_period": "135575.39",
+    "individual_unitemized_contributions_period": "150177.75",
+    "total_individual_contributions_period": "285753.14",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 75000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 4213.18,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000025": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000116,
+    "total_receipts_period": 211833.74,
+    "individual_itemized_contributions_period": "108184.77",
+    "individual_unitemized_contributions_period": "53958.42",
+    "total_individual_contributions_period": "162143.19",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 20500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 18333.89,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000118,
+    "total_receipts_period": 423647.37,
+    "individual_itemized_contributions_period": "146398.00",
+    "individual_unitemized_contributions_period": "144553.72",
+    "total_individual_contributions_period": "290951.72",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 35484.18,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 17291.05,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000120,
+    "total_receipts_period": 422424.88,
+    "individual_itemized_contributions_period": "183639.97",
+    "individual_unitemized_contributions_period": "134287.62",
+    "total_individual_contributions_period": "317927.59",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45015.82,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 17749.66,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000121,
+    "total_receipts_period": 385883.9,
+    "individual_itemized_contributions_period": "191553.76",
+    "individual_unitemized_contributions_period": "98445.89",
+    "total_individual_contributions_period": "289999.65",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 48500.0,
+    "transfers_from_other_authorized_committee_period": 6000.0,
+    "other_receipts_period": 14632.28,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000026": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000019,
+    "total_receipts_period": 144742.18,
+    "individual_itemized_contributions_period": "53970.77",
+    "individual_unitemized_contributions_period": "62289.64",
+    "total_individual_contributions_period": "116260.41",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 28481.77,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000045,
+    "total_receipts_period": 154922.17,
+    "individual_itemized_contributions_period": "57141.76",
+    "individual_unitemized_contributions_period": "41498.07",
+    "total_individual_contributions_period": "98639.83",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 3500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 52782.34,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000075,
+    "total_receipts_period": 133460.08,
+    "individual_itemized_contributions_period": "55035.00",
+    "individual_unitemized_contributions_period": "41129.77",
+    "total_individual_contributions_period": "96164.77",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 12000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 25295.31,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000098,
+    "total_receipts_period": 165200.38,
+    "individual_itemized_contributions_period": "65104.46",
+    "individual_unitemized_contributions_period": "29809.78",
+    "total_individual_contributions_period": "94914.24",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 19000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 51286.14,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000027": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000026,
+    "total_receipts_period": 158263.39,
+    "individual_itemized_contributions_period": "85820.51",
+    "individual_unitemized_contributions_period": "1853.70",
+    "total_individual_contributions_period": "87674.21",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 25589.18,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000033,
+    "total_receipts_period": 227526.99,
+    "individual_itemized_contributions_period": "132000.00",
+    "individual_unitemized_contributions_period": "1275.18",
+    "total_individual_contributions_period": "133275.18",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 52500.0,
+    "transfers_from_other_authorized_committee_period": 21000.0,
+    "other_receipts_period": 20751.81,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000117,
+    "total_receipts_period": 109786.99,
+    "individual_itemized_contributions_period": "18700.00",
+    "individual_unitemized_contributions_period": "769.15",
+    "total_individual_contributions_period": "19469.15",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 45500.0,
+    "transfers_from_other_authorized_committee_period": 22241.13,
+    "other_receipts_period": 22576.71,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000119,
+    "total_receipts_period": 182052.46,
+    "individual_itemized_contributions_period": "15725.00",
+    "individual_unitemized_contributions_period": "1119.13",
+    "total_individual_contributions_period": "16844.13",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 75000.0,
+    "transfers_from_other_authorized_committee_period": 70230.8,
+    "other_receipts_period": 19977.53,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000028": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000032,
+    "total_receipts_period": 159378.29,
+    "individual_itemized_contributions_period": "34427.10",
+    "individual_unitemized_contributions_period": "55845.91",
+    "total_individual_contributions_period": "90273.01",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 34500.0,
+    "transfers_from_other_authorized_committee_period": 22000.0,
+    "other_receipts_period": 12605.28,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000059,
+    "total_receipts_period": 204550.13,
+    "individual_itemized_contributions_period": "81977.50",
+    "individual_unitemized_contributions_period": "29465.95",
+    "total_individual_contributions_period": "111443.45",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 50000.0,
+    "transfers_from_other_authorized_committee_period": 31000.0,
+    "other_receipts_period": 10382.88,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000061,
+    "total_receipts_period": 225804.39,
+    "individual_itemized_contributions_period": "80822.47",
+    "individual_unitemized_contributions_period": "91840.24",
+    "total_individual_contributions_period": "172662.71",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 19000.0,
+    "transfers_from_other_authorized_committee_period": 22500.0,
+    "other_receipts_period": 10266.64,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000134,
+    "total_receipts_period": 384117.61,
+    "individual_itemized_contributions_period": "108770.02",
+    "individual_unitemized_contributions_period": "64294.99",
+    "total_individual_contributions_period": "173065.01",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 72500.0,
+    "transfers_from_other_authorized_committee_period": 130000.0,
+    "other_receipts_period": 8498.6,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000029": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000013,
+    "total_receipts_period": 396090.88,
+    "individual_itemized_contributions_period": "249062.56",
+    "individual_unitemized_contributions_period": "130566.62",
+    "total_individual_contributions_period": "379629.18",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 16461.7,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000043,
+    "total_receipts_period": 505694.64,
+    "individual_itemized_contributions_period": "283885.60",
+    "individual_unitemized_contributions_period": "125288.82",
+    "total_individual_contributions_period": "409174.42",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 5000.0,
+    "transfers_from_other_authorized_committee_period": 64000.0,
+    "other_receipts_period": 5900.69,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000069,
+    "total_receipts_period": 329808.75,
+    "individual_itemized_contributions_period": "217635.59",
+    "individual_unitemized_contributions_period": "97696.61",
+    "total_individual_contributions_period": "315332.20",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 2500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 11641.6,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000103,
+    "total_receipts_period": 359973.26,
+    "individual_itemized_contributions_period": "262615.75",
+    "individual_unitemized_contributions_period": "61024.35",
+    "total_individual_contributions_period": "323640.10",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 10000.0,
+    "transfers_from_other_authorized_committee_period": 20000.0,
+    "other_receipts_period": 6333.16,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000030": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000023,
+    "total_receipts_period": 678932.77,
+    "individual_itemized_contributions_period": "378624.46",
+    "individual_unitemized_contributions_period": "226298.09",
+    "total_individual_contributions_period": "604922.55",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 33300.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 40710.22,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000049,
+    "total_receipts_period": 750512.34,
+    "individual_itemized_contributions_period": "411311.84",
+    "individual_unitemized_contributions_period": "250128.54",
+    "total_individual_contributions_period": "661440.38",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 13500.0,
+    "transfers_from_other_authorized_committee_period": 37287.15,
+    "other_receipts_period": 38284.81,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000080,
+    "total_receipts_period": 845637.22,
+    "individual_itemized_contributions_period": "442336.09",
+    "individual_unitemized_contributions_period": "311890.40",
+    "total_individual_contributions_period": "754226.49",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 33000.0,
+    "transfers_from_other_authorized_committee_period": 20746.65,
+    "other_receipts_period": 37664.08,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000110,
+    "total_receipts_period": 1038037.68,
+    "individual_itemized_contributions_period": "566991.35",
+    "individual_unitemized_contributions_period": "342316.48",
+    "total_individual_contributions_period": "909307.83",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 51000.0,
+    "transfers_from_other_authorized_committee_period": 38721.9,
+    "other_receipts_period": 39002.3,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000031": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000022,
+    "total_receipts_period": 620052.67,
+    "individual_itemized_contributions_period": "150207.66",
+    "individual_unitemized_contributions_period": "92865.24",
+    "total_individual_contributions_period": "243072.90",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 162000.0,
+    "transfers_from_other_authorized_committee_period": 49784.68,
+    "other_receipts_period": 165195.09,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000054,
+    "total_receipts_period": 805298.08,
+    "individual_itemized_contributions_period": "241406.00",
+    "individual_unitemized_contributions_period": "36841.02",
+    "total_individual_contributions_period": "278247.02",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 163000.0,
+    "transfers_from_other_authorized_committee_period": 227444.71,
+    "other_receipts_period": 136598.35,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000078,
+    "total_receipts_period": 723993.1,
+    "individual_itemized_contributions_period": "217781.78",
+    "individual_unitemized_contributions_period": "20256.54",
+    "total_individual_contributions_period": "238038.32",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 139500.0,
+    "transfers_from_other_authorized_committee_period": 3424.38,
+    "other_receipts_period": 343030.4,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000108,
+    "total_receipts_period": 643788.92,
+    "individual_itemized_contributions_period": "95471.96",
+    "individual_unitemized_contributions_period": "19488.10",
+    "total_individual_contributions_period": "114960.06",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 107000.0,
+    "transfers_from_other_authorized_committee_period": 212236.57,
+    "other_receipts_period": 209592.29,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000032": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000051,
+    "total_receipts_period": 506873.89,
+    "individual_itemized_contributions_period": "257556.26",
+    "individual_unitemized_contributions_period": "201868.15",
+    "total_individual_contributions_period": "459424.41",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 47000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.0,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000052,
+    "total_receipts_period": 460500.2,
+    "individual_itemized_contributions_period": "200564.63",
+    "individual_unitemized_contributions_period": "167593.00",
+    "total_individual_contributions_period": "368157.63",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 18000.0,
+    "transfers_from_other_authorized_committee_period": 47531.69,
+    "other_receipts_period": 2487.3,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000115,
+    "total_receipts_period": 310298.97,
+    "individual_itemized_contributions_period": "180510.78",
+    "individual_unitemized_contributions_period": "83630.87",
+    "total_individual_contributions_period": "264141.65",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 38500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 7657.32,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000097,
+    "total_receipts_period": 385126.08,
+    "individual_itemized_contributions_period": "219802.59",
+    "individual_unitemized_contributions_period": "67918.18",
+    "total_individual_contributions_period": "287720.77",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 72000.0,
+    "transfers_from_other_authorized_committee_period": 540.0,
+    "other_receipts_period": 6822.62,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000033": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000017,
+    "total_receipts_period": 32259.85,
+    "individual_itemized_contributions_period": "2589.00",
+    "individual_unitemized_contributions_period": "788.00",
+    "total_individual_contributions_period": "3377.00",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 28823.54,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000039,
+    "total_receipts_period": 35203.91,
+    "individual_itemized_contributions_period": "9158.67",
+    "individual_unitemized_contributions_period": "1664.32",
+    "total_individual_contributions_period": "10822.99",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 6000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 17973.17,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000089,
+    "total_receipts_period": 24876.63,
+    "individual_itemized_contributions_period": "1546.00",
+    "individual_unitemized_contributions_period": "728.50",
+    "total_individual_contributions_period": "2274.50",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 5000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 17602.13,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000109,
+    "total_receipts_period": 27345.9,
+    "individual_itemized_contributions_period": "4411.00",
+    "individual_unitemized_contributions_period": "375.47",
+    "total_individual_contributions_period": "4786.47",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 6000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 16351.92,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000034": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000018,
+    "total_receipts_period": 285080.28,
+    "individual_itemized_contributions_period": "173191.81",
+    "individual_unitemized_contributions_period": "103475.00",
+    "total_individual_contributions_period": "276666.81",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 1000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 7363.47,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000047,
+    "total_receipts_period": 322302.85,
+    "individual_itemized_contributions_period": "240465.20",
+    "individual_unitemized_contributions_period": "68431.17",
+    "total_individual_contributions_period": "308896.37",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 11700.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 649.52,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000068,
+    "total_receipts_period": 563997.39,
+    "individual_itemized_contributions_period": "327649.70",
+    "individual_unitemized_contributions_period": "163527.39",
+    "total_individual_contributions_period": "491177.09",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 69500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 2273.72,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000106,
+    "total_receipts_period": 532010.25,
+    "individual_itemized_contributions_period": "266962.49",
+    "individual_unitemized_contributions_period": "175304.11",
+    "total_individual_contributions_period": "442266.60",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 87500.01,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 0.09,
+    "total_loans_received_period": 0.0
+   }
+  ],
+  "C90000035": [
+   {
+    "report_type": "Q1",
+    "coverage_start_date": "2025-01-01T00:00:00",
+    "coverage_end_date": "2025-03-31T00:00:00",
+    "file_number": 9000021,
+    "total_receipts_period": 192470.16,
+    "individual_itemized_contributions_period": "120271.27",
+    "individual_unitemized_contributions_period": "58362.47",
+    "total_individual_contributions_period": "178633.74",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 6000.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 7836.3,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q2",
+    "coverage_start_date": "2025-04-01T00:00:00",
+    "coverage_end_date": "2025-06-30T00:00:00",
+    "file_number": 9000044,
+    "total_receipts_period": 251922.75,
+    "individual_itemized_contributions_period": "157222.14",
+    "individual_unitemized_contributions_period": "59934.23",
+    "total_individual_contributions_period": "217156.37",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 14500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 19296.67,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "Q3",
+    "coverage_start_date": "2025-07-01T00:00:00",
+    "coverage_end_date": "2025-09-30T00:00:00",
+    "file_number": 9000076,
+    "total_receipts_period": 181441.23,
+    "individual_itemized_contributions_period": "122864.39",
+    "individual_unitemized_contributions_period": "41890.88",
+    "total_individual_contributions_period": "164755.27",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 9500.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 7181.28,
+    "total_loans_received_period": 0.0
+   },
+   {
+    "report_type": "YE",
+    "coverage_start_date": "2025-10-01T00:00:00",
+    "coverage_end_date": "2025-12-31T00:00:00",
+    "file_number": 9000111,
+    "total_receipts_period": 188489.42,
+    "individual_itemized_contributions_period": "132137.81",
+    "individual_unitemized_contributions_period": "38501.06",
+    "total_individual_contributions_period": "170638.87",
+    "political_party_committee_contributions_period": 0.0,
+    "other_political_committee_contributions_period": 0.0,
+    "transfers_from_other_authorized_committee_period": 0.0,
+    "other_receipts_period": 17850.55,
+    "total_loans_received_period": 0.0
+   }
+  ]
+ }
+}

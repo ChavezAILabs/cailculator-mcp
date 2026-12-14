@@ -1,5 +1,7 @@
 # ZDTP Closed Form: What the Cascade Computes
 
+> **ZDTP was retired in CAILculator 3.0.0**, on the strength of this finding: its outputs do not depend on the zero-divisor property. Kept as the record of why.
+
 **Status:** finding, 2026-10-06. Verified in-process on this checkout
 (`src/cailculator_mcp/zdtp/protocol.py`, ZDTP 2.0 as shipped in 2.2.0), to about 1e-15.
 **Prompted by** Paul's question: could the transmission "bus" be any multiplication

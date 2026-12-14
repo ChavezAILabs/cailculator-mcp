@@ -31,8 +31,9 @@ REPO = Path(__file__).resolve().parents[1]
 PKG = REPO / "src" / "cailculator_mcp"
 BUILD_INFO = PKG / "_build_info.py"
 PIPELINE_PATHS = ["src/cailculator_mcp/profiles", "src/cailculator_mcp/tools.py",
-                  "src/cailculator_mcp/patterns.py", "src/cailculator_mcp/zdtp",
-                  "src/cailculator_mcp/core", "src/cailculator_mcp/hypercomplex.py"]
+                  "src/cailculator_mcp/core", "src/cailculator_mcp/hypercomplex.py",
+                  "src/cailculator_mcp/newsroom", "src/cailculator_mcp/plans.py",
+                  "docs/FORMULAS.md", "tests/golden/test_algebra.py"]
 
 
 def git(*args):

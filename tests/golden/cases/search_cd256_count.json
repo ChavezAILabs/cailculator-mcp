@@ -1,0 +1,22 @@
+{
+  "id": "search_cd256_count",
+  "tool": "search_zero_divisors",
+  "args": {
+    "dimension": 256,
+    "max_results": 0
+  },
+  "verification": "recorded",
+  "source": "Exact search, cross-checked: brute force equals the search at 16D and 32D, and sampled pairs are zero divisors in the hypercomplex library (test_algebra.py).",
+  "notes": "CD256 two-term bilateral zero divisors.",
+  "profile": "algebra",
+  "expected": {
+    "success": true,
+    "count": 3968496,
+    "distinct_p_index_pairs": 29886,
+    "returned": 0,
+    "count_pq_zero": 3968496,
+    "count_bilateral": 3968496,
+    "count_one_sided_only": 0
+  },
+  "expected_input_hash": "sha256:2796945b4f2984019f92ccc827c2e21dad8e48d341286696c64531189abeb251"
+}

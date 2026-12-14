@@ -27,7 +27,9 @@ os.environ.update({
     "ADMIN_TOKEN": "test-admin-token",
     "STRIPE_SECRET_KEY": "sk_test_dummy",
     "STRIPE_WEBHOOK_SECRET": "whsec_test_dummy",
+    "STRIPE_PRICE_ID_ACADEMIC": "price_test_academic",
 })
+os.environ.pop("STRIPE_PRICE_ID_JOURNALIST", None)  # checks that an unset price refuses checkout
 sys.path.insert(0, str(AUTH))
 os.chdir(tmp)
 
@@ -35,7 +37,7 @@ import main  # noqa: E402
 from database import engine, SessionLocal, User, APIKey, CheckoutKeyReveal  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-INDIVIDUAL_PRICE = main.STRIPE_PRICES["individual"]
+ACADEMIC_PRICE = main.STRIPE_PRICES["academic"]
 SESSIONS = {}
 
 
@@ -57,7 +59,7 @@ class FakeSession:
 class FakeSubscription:
     @staticmethod
     def retrieve(sub_id):
-        return {"items": {"data": [{"price": {"id": INDIVIDUAL_PRICE}}]}}
+        return {"items": {"data": [{"price": {"id": ACADEMIC_PRICE}}]}}
 
 
 main.stripe.checkout.Session = FakeSession
@@ -107,7 +109,36 @@ def extract_key(html):
 
 ADMIN = {"X-Admin-Token": "test-admin-token"}
 
+# --- Legacy 'FREE' plan row, as on production before 3.0.0: seeded before startup ---
+from sqlalchemy import text  # noqa: E402
+main.init_db()
+with engine.begin() as conn:
+    conn.execute(text("INSERT INTO users (email, name, tier, created_at, email_verified, requires_manual_approval, "
+                      "request_count_current_period, period_start_date) VALUES "
+                      "('owner@example.com', 'owner', 'FREE', CURRENT_TIMESTAMP, 1, 0, 0, CURRENT_TIMESTAMP)"))
+    owner_id = conn.execute(text("SELECT id FROM users WHERE email = 'owner@example.com'")).scalar()
+    conn.execute(text("INSERT INTO api_keys (user_id, key_hash, created_at) VALUES "
+                      "(:u, :h, CURRENT_TIMESTAMP)"),
+                 {"u": owner_id, "h": hashlib.sha256(b"cail_free_ownerkey").hexdigest()})
+
 with TestClient(main.app) as c:
+    # --- Startup moved the legacy 'FREE' row to enterprise; its key validates ---
+    with engine.connect() as conn:
+        tier_now = conn.execute(text("SELECT tier FROM users WHERE id = :u"), {"u": owner_id}).scalar()
+    check("legacy FREE plan migrated to enterprise", tier_now == "enterprise", tier_now)
+    r = c.post("/validate", json={"api_key": "cail_free_ownerkey"})
+    check("migrated owner key validates", r.status_code == 200 and r.json().get("valid") is True
+          and r.json().get("tier") == "enterprise", r.text[:200])
+
+    # --- Unknown plan value -> clear invalid answer, not a 500 ---
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE users SET tier = 'BOGUS' WHERE id = :u"), {"u": owner_id})
+    r = c.post("/validate", json={"api_key": "cail_free_ownerkey"})
+    check("unknown plan value -> 200 invalid, not 500", r.status_code == 200 and r.json().get("valid") is False
+          and "not recognized" in r.json().get("message", ""), (r.status_code, r.text[:200]))
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE users SET tier = 'enterprise' WHERE id = :u"), {"u": owner_id})
+
     # --- Existing (pre-change) key still validates ---
     with SessionLocal() as db:
         u = User(email="legacy@example.com", name="legacy", tier=main.SubscriptionTier("individual"),
@@ -122,7 +153,7 @@ with TestClient(main.app) as c:
     checkout("cs_1", "alice@example.com")
     r = c.get("/success", params={"session_id": "cs_1"})
     key1 = extract_key(r.text)
-    check("success page shows a key", r.status_code == 200 and key1 and key1.startswith("cail_individual_"), key1)
+    check("success page shows a key", r.status_code == 200 and key1 and key1.startswith("cail_academic_"), key1)
     check("success page no-store header", r.headers.get("cache-control") == "no-store")
     check("only hash stored", count(APIKey, key_hash=hashlib.sha256(key1.encode()).hexdigest()) == 1)
     r = c.post("/validate", json={"api_key": key1})
@@ -209,7 +240,7 @@ with TestClient(main.app) as c:
     # --- Admin list/issue/rotate/revoke ---
     r = c.get("/admin/keys", headers=ADMIN)
     body = r.text
-    check("admin list ok", r.status_code == 200 and len(r.json()["keys"]) == 3, r.json())
+    check("admin list ok", r.status_code == 200 and len(r.json()["keys"]) == 4, r.json())
     check("admin list contains no key", key1 not in body and key2 not in body and "cail_" not in body)
     check("admin list no-store", r.headers.get("cache-control") == "no-store")
     r = c.post("/admin/keys/issue", json={"email": "alice@example.com"}, headers=ADMIN)
@@ -236,12 +267,24 @@ with TestClient(main.app) as c:
     check("/migrate-db -> 404", c.post("/migrate-db").status_code == 404)
 
     # --- Checkout session: no payment_method_types (Stripe API 2026-09-30 rejects it) ---
-    r = c.get("/create-checkout-session", params={"tier": "individual"}, follow_redirects=False)
+    r = c.get("/create-checkout-session", params={"tier": "academic"}, follow_redirects=False)
     sent = FakeSession.created[-1] if FakeSession.created else {}
     check("checkout redirects to Stripe", r.status_code == 303 and "checkout.stripe.com" in r.headers.get("location", ""),
           r.status_code)
     check("checkout omits payment_method_types", sent and "payment_method_types" not in sent, sorted(sent))
-    check("checkout uses the plan's price", sent.get("line_items", [{}])[0].get("price") == INDIVIDUAL_PRICE)
+    check("checkout uses the plan's price", sent.get("line_items", [{}])[0].get("price") == ACADEMIC_PRICE)
+    saved_jp = main.STRIPE_PRICES["journalist"]
+    main.STRIPE_PRICES["journalist"] = None  # simulate a plan whose price is not set
+    try:
+        r = c.get("/create-checkout-session", params={"tier": "journalist"}, follow_redirects=False)
+    finally:
+        main.STRIPE_PRICES["journalist"] = saved_jp
+    check("plan without a price -> 503, not an old price", r.status_code == 503, r.status_code)
+    check("journalist live price filled in", main._LIVE_PRICES["journalist"] == "price_1UmTIB2NNm10BnLCaTYib950")
+    check("academic live price filled in", main._LIVE_PRICES["academic"] == "price_1UmTKQ2NNm10BnLC7XysDzyY")
+    for retired in ("individual", "quant_elite", "commercial"):
+        r = c.get("/create-checkout-session", params={"tier": retired}, follow_redirects=False)
+        check(f"{retired} not sold through checkout -> 400", r.status_code == 400, r.status_code)
 
     # --- /usage takes the key from the X-API-Key header, never the URL ---
     r = c.get("/usage", headers={"X-API-Key": key4})

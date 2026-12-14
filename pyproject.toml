@@ -1,7 +1,7 @@
 [project]
 name = "cailculator-mcp"
-version = "2.2.1"
-description = "CAILculator MCP Server - High-dimensional data analysis with dual algebra frameworks"
+version = "3.0.0"
+description = "CAILculator MCP Server - zero-divisor computing from 16D to 256D in Cayley-Dickson and Clifford algebras, and a newsroom profile for reproducible public-records checks"
 authors = [{name = "Paul Chavez", email = "paul@chavezailabs.com"}]
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,18 +23,13 @@ classifiers = [
 dependencies = [
     "mcp>=0.9.0",
     "numpy>=1.24.0",
-    "scipy>=1.10.0",
-    "pandas>=2.0.0",        # Data manipulation and time series analysis
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
     "python-dotenv>=1.0.0",
     "httpx>=0.27.0",
-    "matplotlib>=3.7.0",
-    "networkx>=3.0",        # Network graph visualizations for zero divisor interactions
-    "hypercomplex>=0.3.4",  # Cayley-Dickson algebras for zero divisor calculations
-    "clifford>=1.5.0",      # Geometric/Clifford algebras - alternative framework for zero divisors
-    "pandas-ta>=0.3.14b",   # Technical analysis indicators for quantitative finance
-    "openpyxl>=3.1.0",      # Excel file support for financial data loading
+    "hypercomplex>=0.3.4",  # Cayley-Dickson algebras (16D to 256D)
+    "matplotlib>=3.7.0",    # newsroom charts
+    "openpyxl>=3.1.0",      # newsroom: Excel files
 ]
 
 [project.optional-dependencies]
@@ -43,13 +38,6 @@ dev = [
     "pytest-asyncio>=0.21.0",
     "black>=23.0.0",
     "ruff>=0.1.0",
-]
-premium = [
-    "plotly>=5.18.0",
-    "kaleido>=0.2.1",  # For static image export from plotly
-]
-web = [
-    "gradio>=4.0.0",
 ]
 http = [
     "aiohttp>=3.9.0",  # HTTP transport for Gemini CLI
