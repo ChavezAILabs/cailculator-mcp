@@ -39,7 +39,7 @@ Used in: `RHForcingArgument.lean` (the 18 Pattern theorems of Part 1, two calls 
 Lean's standard axioms are `propext`, `Classical.choice` and `Quot.sound`. Two files declare more:
 
 - **`riemann_critical_line`** (declared in `ZetaIdentification.lean`) is the Riemann Hypothesis itself, stated for Mathlib's `riemannZeta`. Everything that depends on it is conditional on RH. See [The RH chain](#the-rh-chain).
-- **`riemannZeta_functional_symmetry_approx`** (declared in `EulerProductBridge.lean`) states that ζ(s) = ζ(1 − s) for every s. **This is false** (ζ(2) = π²/6, ζ(−1) = −1/12), and the file's own comment says so. A false axiom lets Lean prove anything in whatever depends on it. In this folder it is used only to build the definition `riemannZeta_prime_lift`, and no theorem uses that definition. `riemann_hypothesis` does not depend on it, because `RiemannHypothesisProof.lean` does not import `EulerProductBridge.lean`. It should still be removed or replaced with Mathlib's true functional equation (`riemannZeta_one_sub`).
+- **`riemannZeta_functional_symmetry_approx`** (declared in `EulerProductBridge.lean`) states that ζ(s) = ζ(1 − s) for every s. **This is false** (ζ(2) = π²/6, ζ(−1) = −1/12), and the file's own comment says so. A false axiom lets Lean prove anything in whatever depends on it. In this folder only the lemma `riemannZeta_satisfies_RFS` (which restates it) and the definition `riemannZeta_prime_lift` use it, and nothing uses either of those. `riemann_hypothesis` does not depend on it, because `RiemannHypothesisProof.lean` does not import `EulerProductBridge.lean`. It should still be removed or replaced with Mathlib's true functional equation (`riemannZeta_one_sub`); see CAIL-RH register C-026.
 
 ### Recorded versus inferred footprints
 
