@@ -1,6 +1,6 @@
 [project]
 name = "cailculator-mcp"
-version = "3.0.0"
+version = "3.1.0"
 description = "CAILculator MCP Server - zero-divisor computing from 16D to 256D in Cayley-Dickson and Clifford algebras, and a newsroom profile for reproducible public-records checks"
 authors = [{name = "Paul Chavez", email = "paul@chavezailabs.com"}]
 readme = "README.md"

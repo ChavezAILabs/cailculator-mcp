@@ -133,7 +133,7 @@ To leverage larger context windows, run the server locally over HTTP:
 Each session runs in one profile, which decides the tools it lists. Set it with `CAILCULATOR_PROFILE` in your MCP client's config; without it, your plan's default applies (`journalism` on the Journalist plan, `algebra` otherwise). A profile your plan does not include is refused, and so is a retired one, with the reason.
 
 - **`algebra`** (1.0.0): the algebra tools above. Academic plan; also Commercial and Enterprise.
-- **`journalism`** (4.0.0, the newsroom profile): the newsroom tools below. Journalist plan; also Commercial and Enterprise.
+- **`journalism`** (4.1.0, the newsroom profile): the newsroom tools below. Journalist plan; also Commercial and Enterprise.
 
 `get_version` and `list_domain_profiles` are available in both. On a plan with both profiles, one install can appear as two servers in a client:
 
@@ -160,7 +160,7 @@ Structured, reproducible checks on campaign-finance records (federal, state, cou
 2. **Reconcile.** `reconcile` checks that the rows add up to the filer's own published totals (FEC data is reconciled automatically). A gap holds back headline findings until it is explained.
 3. **Register a plan.** `register_plan` fixes the measures, record types, peer set and alpha before you look. It is hashed and locked; anything outside it is labeled exploratory.
 4. **Measure and compare.** `concentration`, `timing_profile`, `confound_check`, `peer_percentile`, `permutation_test` and `sensitivity_check`, plus `chart` for standard charts with their data tables.
-   **Watch for names.** `name_watch` checks loaded records against your newsroom's watchlist (officials, executives, local figures), or with `direction: "reverse"` searches every federal committee's FEC receipts for each name ("where has this person given?"). Each match is labeled strong, name only or possible, with links to the filing. A match is a lead to check: two people can share a name. `top_donors` lists a dataset's largest donors (at most 200). The watchlist is a CSV with columns `name`, `aliases` (separated by `;`), `employer`, `city`, `state` and `notes`.
+   **Watch for names.** `name_watch` checks loaded records against your newsroom's watchlist (officials, executives, local figures), or with `direction: "reverse"` searches every federal committee's FEC receipts for each name ("where has this person given?"). Each match is labeled strong, name only or possible, with links to the filing. A match is a lead to check: two people can share a name. `top_donors` lists a dataset's largest donors (at most 200). For a first look at a committee, `donor_overview` shows money by source type from its report totals and its largest donors, in plain language, with ties and any missing-report warning on the chart. The watchlist is a CSV with columns `name`, `aliases` (separated by `;`), `employer`, `city`, `state` and `notes`.
 5. **Write it up.** `methods_note` writes a plain account from the audit log: data and hashes, reconciliation, planned and exploratory results, alpha, caveats.
 
 **What "unusual" means.** Against peers, a result is unusual only if the exact rank test, p = (1 + peers at or beyond the subject) / (n + 1), is at or below the plan's alpha (adjusted for the number of tests). Percentile lines such as "above the 90th percentile" are shown as descriptive only: by chance they flag about 1 subject in 8. Every formula, its independent check and the null calibration are in [docs/FORMULAS.md](./docs/FORMULAS.md).

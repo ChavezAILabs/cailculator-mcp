@@ -86,8 +86,13 @@ def data_quality(records: Sequence[Record], period: Optional[Tuple[date, date]] 
         excluded={k: dict(v) for k, v in sorted(excluded.items())},
         flagged={k: dict(v) for k, v in sorted(flagged.items())},
         missing_fields=dict(missing),
-        record_types={t: {"rows": n, "amount": math.fsum(r.amount for r in kept if r.record_type == t)}
-                      for t, n in sorted(Counter(r.record_type for r in kept).items())},
+        # Per type: rows and dollars without memo rows (memo rows are kept out of totals), memo
+        # rows and their dollars alongside, never added in (smoke test 2026-12-16, F11).
+        record_types={t: {"rows": sum(1 for r in kept if r.record_type == t and not r.memo),
+                          "amount": math.fsum(r.amount for r in kept if r.record_type == t and not r.memo),
+                          "memo_rows": sum(1 for r in kept if r.record_type == t and r.memo),
+                          "memo_amount": math.fsum(r.amount for r in kept if r.record_type == t and r.memo)}
+                      for t in sorted({r.record_type for r in kept})},
         period=[period[0].isoformat(), period[1].isoformat()] if period else None,
     )
     return kept, report

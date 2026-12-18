@@ -16,6 +16,7 @@ import functools
 import hashlib
 import json
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -98,29 +99,61 @@ def build_info() -> Dict[str, Any]:
         }
     except ImportError:
         pass
+    stamp = _git_stamp()
+    if stamp:
+        return {"build_commit": stamp, "build_commit_source": "git", "golden_suite": None}
+    return {"build_commit": "unknown", "build_commit_source": "unknown", "golden_suite": None}
+
+
+def _git_stamp() -> Optional[str]:
+    """HEAD plus ``+dirty`` for this project's own source checkout; None anywhere else."""
     pkg_dir = Path(__file__).resolve().parent
     repo_root = pkg_dir.parent.parent
     try:
         # Only trust git when running from this project's own source checkout.
         if not is_source_checkout():
-            raise OSError("not a cailculator-mcp source checkout")
+            return None
         commit = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], cwd=pkg_dir,
             capture_output=True, text=True, timeout=5,
         )
-        if commit.returncode == 0:
-            dirty = subprocess.run(
-                ["git", "diff", "--quiet", "HEAD", "--", "."], cwd=repo_root,
-                capture_output=True, timeout=5,
-            ).returncode != 0
-            return {
-                "build_commit": commit.stdout.strip() + ("+dirty" if dirty else ""),
-                "build_commit_source": "git",
-                "golden_suite": None,
-            }
+        if commit.returncode != 0:
+            return None
+        dirty = subprocess.run(
+            ["git", "diff", "--quiet", "HEAD", "--", "."], cwd=repo_root,
+            capture_output=True, timeout=5,
+        ).returncode != 0
+        return commit.stdout.strip() + ("+dirty" if dirty else "")
     except (OSError, subprocess.SubprocessError):
-        pass
-    return {"build_commit": "unknown", "build_commit_source": "unknown", "golden_suite": None}
+        return None
+
+
+_STAMP_TTL_S = 5.0
+_stamp_now: Dict[str, Any] = {"at": None, "value": None}
+
+
+def _current_stamp() -> Optional[str]:
+    """The source checkout's stamp now (rechecked at most every few seconds)."""
+    now = time.monotonic()
+    if _stamp_now["at"] is None or now - _stamp_now["at"] > _STAMP_TTL_S:
+        _stamp_now.update(at=now, value=_git_stamp())
+    return _stamp_now["value"]
+
+
+def build_stamp() -> Dict[str, Any]:
+    """The build stamp for a response (F30). A release build's stamp is fixed. In a source checkout
+    the stamp is taken when the server starts (``build_info``), and the code on disk can move on
+    while the server runs: a commit or edit after start changes HEAD or the dirty state, and a
+    module imported later runs the new code. When the checkout no longer matches the start stamp,
+    the stamp says ``+changed-since-start`` and ``build_commit_now`` gives the current one; restart
+    the server before a verification run."""
+    info = dict(build_info())
+    if info["build_commit_source"] == "git":
+        now = _current_stamp()
+        if now and now != info["build_commit"]:
+            info["build_commit"] += "+changed-since-start"
+            info["build_commit_now"] = now
+    return info
 
 
 # --- Collection interface used by tools ---
@@ -163,7 +196,7 @@ def build_provenance(tool: str, raw_arguments: Any, record: Dict[str, Any]) -> D
         from .profiles.manager import ProfileManager
         profile = ProfileManager().describe(record["profile"])
 
-    info = build_info()
+    info = build_stamp()
     block = {
         "server": SERVER_NAME,
         "server_version": __version__,
@@ -182,6 +215,7 @@ def build_provenance(tool: str, raw_arguments: Any, record: Dict[str, Any]) -> D
         "input_basis": basis,
         "hash_scheme": HASH_SCHEME,
         "golden_suite": info["golden_suite"],
+        **({"build_commit_now": info["build_commit_now"]} if "build_commit_now" in info else {}),
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     # Newsroom tools add dataset, plan, peer-set, seed, adapter and reconciliation

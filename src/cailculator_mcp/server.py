@@ -542,6 +542,10 @@ def main():
 
     args = parser.parse_args()
 
+    # The build stamp is taken now, at start, so a later commit shows as changed-since-start (F30).
+    from .provenance import build_info
+    build_info()
+
     if args.transport == "http":
         # Run in HTTP mode for Gemini CLI
         asyncio.run(run_http_server(host=args.host, port=args.port))

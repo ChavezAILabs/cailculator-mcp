@@ -3,7 +3,6 @@
 ADAPTERS = {
     "local_file": {
         "status": "ready",
-        "version": "1.1.0",
         "reads": "CSV, TSV, JSON or XLSX on this machine: state, county and city campaign-finance exports, "
                  "or any table. Declared schema; optional row filter, amendment rule (latest version per "
                  "filing kept) and split_by (one dataset per filer). Use preview_file first.",
@@ -12,7 +11,6 @@ ADAPTERS = {
     },
     "fec_api": {
         "status": "ready",
-        "version": "1.1.0",
         "reads": "Federal committees' itemized receipts (Schedule A) and report summaries from OpenFEC, "
                  "typed by record type, reconciled to the committee's reports, with joint-fundraising "
                  "look-through and links to filed pages.",
@@ -34,3 +32,12 @@ ADAPTERS = {
         "needs": "CENSUS_API_KEY",
     },
 }
+
+# Versions come from the adapters themselves, the same values stamped on every load's provenance:
+# a number kept here fell behind (1.1.0 listed while local_file was 1.3.0 and fec_api 1.3.1).
+from . import fec_api as _fec_api, local_file as _local_file  # noqa: E402
+
+ADAPTERS["local_file"] = {"status": "ready", "version": _local_file.VERSION,
+                          **{k: v for k, v in ADAPTERS["local_file"].items() if k != "status"}}
+ADAPTERS["fec_api"] = {"status": "ready", "version": _fec_api.VERSION,
+                       **{k: v for k, v in ADAPTERS["fec_api"].items() if k != "status"}}

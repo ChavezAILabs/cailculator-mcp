@@ -17,7 +17,7 @@ import pytest
 
 from runner import SRC_DIR  # noqa: F401
 from cailculator_mcp.newsroom.records import Record
-from cailculator_mcp.newsroom.reconcile import reconcile
+from cailculator_mcp.newsroom.reconcile import reconcile, reconcile_by_report
 from cailculator_mcp.newsroom.stats import (concentration, confound_check, peer_percentile,
                                             permutation_test, share, timing_profile, top_donors)
 
@@ -191,14 +191,17 @@ def test_reconcile():
         for t, c in (("x", "cx"), ("y", "cy")):
             rows = math.fsum(x.amount for x in recs if x.record_type == t and not x.memo)
             note("F-REC-1", rel(r["categories"][c]["gap"], rows - summary[c]))
-
-
-if __name__ == "__main__":
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            fn()
-    for k, v in sorted(MAX_ERR.items()):
-        print(f"{k:10s} max relative error {v:.2e}")
+        # Bounded category: rows only checked not to exceed the published total.
+        rb = reconcile(recs, summary, {"x": "cx", "y": "cy"}, bounded=["cy"])
+        rows_y = math.fsum(x.amount for x in recs if x.record_type == "y" and not x.memo)
+        cy = rb["categories"]["cy"]
+        if rows_y > summary["cy"] + 1.0:
+            assert cy["status"] == "reconciliation_gap"
+            note("F-REC-1", rel(cy["gap"], rows_y - summary["cy"]))
+        else:
+            assert cy["status"].startswith("within_summary") and cy["gap"] is None
+            note("F-REC-1", rel(cy["implied_unitemized"], summary["cy"] - rows_y))
+            note("F-REC-1", rel(rb["unexplained_remainder"], rb["categories"]["cx"]["gap"]))
 
 
 def test_top_donors():
@@ -220,3 +223,90 @@ def test_top_donors():
             note("F-TOP-1", rel(d["amount"], sums[d["id"]]))
             note("F-TOP-1", rel(d["share"], sums[d["id"]] / tot))
             assert d["n_rows"] == counts[d["id"]]
+
+
+def _rec(i, amount, source=None, name=None, memo=False):
+    return Record(id=str(i), date=date(2025, 3, 31), amount=amount, record_type="x",
+                  source_id=source, source_name=name, memo=memo)
+
+
+def test_top_donors_memo_modes():
+    # Smoke test 2026-12-16 (F10): with memo rows included, top_donors added memo gross to net
+    # transfers (a test committee: $2,121,079.87 net + $2,399,255.68 memo reported as one $4,520,335.55 total).
+    recs = [_rec(1, 100.0, "JFC"),                               # net transfer from a joint fund
+            _rec(2, 70.0, "PAC1", memo=True), _rec(3, 50.0, "IND1", memo=True),   # gross shares behind it
+            _rec(4, 30.0, "IND1")]                                # a direct gift
+    ex = top_donors(recs, ["x"])
+    assert ex["total"] == 130.0 and [d["id"] for d in ex["donors"]] == ["JFC", "IND1"]
+    only = top_donors(recs, ["x"], memo="only")
+    assert only["total"] == 120.0 and [(d["id"], d["amount"]) for d in only["donors"]] == [("PAC1", 70.0), ("IND1", 50.0)]
+    side = top_donors(recs, ["x"], memo="alongside")
+    assert side["total"] == 130.0 and side["memo_total"] == 120.0          # never 250
+    by = {d["id"]: d for d in side["donors"]}
+    assert (by["IND1"]["amount"], by["IND1"]["memo_amount"]) == (30.0, 50.0)
+    assert (by["PAC1"]["amount"], by["PAC1"]["memo_amount"], by["PAC1"]["share"]) == (0.0, 70.0, 0.0)
+    assert by["PAC1"]["memo_share"] == pytest.approx(70 / 120)
+    assert [d["id"] for d in side["donors"]] == ["JFC", "IND1", "PAC1"]   # ranked by direct dollars
+    assert top_donors(recs, ["x"], include_memo=True)["memo_total"] == 120.0   # older flag = alongside
+    with pytest.raises(ValueError):
+        top_donors(recs, ["x"], memo="both")
+
+
+def test_concentration_rows_without_source_id():
+    # Smoke test 2026-12-16 (F23): with no source ID mapped, every row went to one
+    # "(unidentified source)": top share 100%, HHI 10,000, no warning.
+    named = [_rec(1, 60.0, name="Smith, Ann"), _rec(2, 40.0, name="SMITH ANN"), _rec(3, 50.0, name="Lee, Bo")]
+    r = concentration(named, ["x"])
+    assert r["value"] == pytest.approx(100 / 150) and r["top_source"]["id"] == "name:smith ann"
+    assert r["unidentified"]["n_rows"] == 0 and "note" not in r["hhi"]
+    some = named + [_rec(4, 30.0)]                                    # no ID, no name: not a source
+    r = concentration(some, ["x"])
+    assert r["n_sources"] == 2 and r["total"] == 180.0
+    assert r["value"] == pytest.approx(100 / 180) and r["unidentified"]["amount"] == 30.0
+    assert r["hhi"]["value"] == pytest.approx((100 / 180) ** 2 + (50 / 180) ** 2)
+    assert "lower bound" in r["hhi"]["note"]
+    big = named + [_rec(4, 100.0)]                                    # unidentified >= top source
+    r = concentration(big, ["x"])
+    assert r["value"] is None and r["hhi"]["value"] is None and r["top_source_undetermined"] is True
+    assert r["top_source"] is None and r["largest_identified_source"]["amount"] == 100.0
+    nothing = [_rec(1, 10.0), _rec(2, 20.0)]
+    r = concentration(nothing, ["x"])
+    assert r["value"] is None and r["n_sources"] == 0 and r["unidentified"]["share"] == 1.0
+
+
+def test_reconcile_by_report():
+    rng = random.Random(13)
+    for _ in range(CASES):
+        recs = rand_records(rng, rng.randrange(0, 60))
+        keys = [f"r{i}" for i in range(rng.randrange(1, 6))]
+        where = {x.id: rng.choice(keys + ["other", None]) for x in recs}
+        reports = [{"key": k, "label": k, "summary": {"cx": rng.choice([0.0, rng.uniform(0, 1e4)]),
+                                                      "cy": rng.uniform(0, 1e4)}} for k in keys]
+        r = reconcile_by_report(recs, lambda x: where[x.id], reports, {"x": "cx", "y": "cy"})
+        located = 0.0
+        for rep, e in zip(reports, r["reports"]):
+            k = rep["key"]
+            n = 0
+            for t, c in (("x", "cx"), ("y", "cy")):
+                rows = [x.amount for x in recs if x.record_type == t and not x.memo and where[x.id] == k]
+                n += len(rows)
+                note("F-REC-2", rel(e["categories"][c]["gap"], math.fsum(rows) - rep["summary"][c]))
+            gaps = [abs(e["categories"][c]["gap"]) > 1.0 for c in ("cx", "cy")]
+            expect = ("reconciled" if not any(gaps) else
+                      "no_rows_for_report" if n == 0 and any(rep["summary"][c] != 0 for c in ("cx", "cy"))
+                      else "reconciliation_gap")
+            assert e["status"] == expect and e["n_rows"] == n
+            if expect != "reconciled":
+                located += e["gap"]
+        note("F-REC-2", rel(r["located_gap_total"], located))
+        outside = math.fsum(x.amount for x in recs if not x.memo and where[x.id] not in keys)
+        note("F-REC-2", rel(math.fsum(a for o in r["rows_without_report"].values() for a in o["amounts"].values()),
+                            outside))
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+    for k, v in sorted(MAX_ERR.items()):
+        print(f"{k:10s} max relative error {v:.2e}")

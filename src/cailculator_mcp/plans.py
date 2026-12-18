@@ -46,7 +46,7 @@ ALWAYS_VISIBLE_TOOLS = frozenset({"get_version", "list_domain_profiles"})
 # plans and profiles get none). Must equal newsroom.tools.TOOL_NAMES (tested).
 EXCLUSIVE_TOOLS = frozenset({
     "list_sources", "load_dataset", "data_quality", "reconcile", "resolve_entity", "name_watch", "top_donors",
-    "register_plan", "peer_percentile", "concentration", "timing_profile",
+    "donor_overview", "register_plan", "peer_percentile", "concentration", "timing_profile",
     "permutation_test", "confound_check", "methods_note", "sensitivity_check", "chart", "preview_file",
 })
 

@@ -1,6 +1,6 @@
 {
   "profile": "journalism",
-  "profile_version": "4.0.0",
+  "profile_version": "4.1.0",
   "requested_tier": "Official",
   "gate_suite": "newsroom",
   "all_passed": true,
@@ -19,6 +19,7 @@
         "F-PCT-2",
         "F-PERM-1",
         "F-REC-1",
+        "F-REC-2",
         "F-SENS-1",
         "F-SHARE-1",
         "F-TIME-1",
@@ -35,6 +36,7 @@
         "F-PERM-1": 0.0,
         "F-PERM-1 statistic": 4.15882917018192e-16,
         "F-REC-1": 0.0,
+        "F-REC-2": 2.2722426979023135e-15,
         "F-SHARE-1": 0.0,
         "F-TIME-1": 0.0,
         "F-TIME-2": 0.0,
@@ -42,14 +44,14 @@
         "F-TOP-1": 2.5392130676648484e-16
       },
       "details": [
-        "17 formulas documented; recomputation max error 4.2e-16"
+        "18 formulas documented; recomputation max error 2.3e-15"
       ]
     },
     "N2": {
       "passed": true,
-      "tests": "100 passed in 34.36s",
+      "tests": "144 passed in 175.54s (0:02:55)",
       "details": [
-        "every tool covered; 100 passed in 34.36s"
+        "every tool covered; 144 passed in 175.54s (0:02:55)"
       ]
     },
     "N3": {
@@ -84,13 +86,13 @@
     "N4": {
       "passed": true,
       "details": [
-        "3 passed, 75 deselected in 9.34s"
+        "3 passed, 82 deselected in 13.73s"
       ]
     },
     "N5": {
       "passed": true,
       "details": [
-        "profile journalism 4.0.0 on responses; 2 passed, 22 deselected in 2.69s"
+        "profile journalism 4.1.0 on responses; 2 passed, 29 deselected in 5.06s"
       ]
     }
   },
@@ -98,6 +100,6 @@
   "null_series": 2000,
   "fp_ceiling": 0.05,
   "golden_suite": "9",
-  "commit": "81901c5+dirty",
-  "checked_at": "2026-12-14T02:45:23Z"
+  "commit": "e33e4d3",
+  "checked_at": "2026-12-18T06:51:10Z"
 }

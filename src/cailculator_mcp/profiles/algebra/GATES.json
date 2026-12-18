@@ -20,7 +20,7 @@
         "clifford 256D": 0.0
       },
       "details": [
-        "20 passed, 67 deselected in 14.97s; dense products agree to 2.2e-16 (relative)"
+        "20 passed, 67 deselected in 16.46s; dense products agree to 2.2e-16 (relative)"
       ]
     },
     "A2": {
@@ -33,23 +33,23 @@
     "A3": {
       "passed": true,
       "details": [
-        "25 passed, 62 deselected in 56.40s"
+        "25 passed, 62 deselected in 63.05s (0:01:03)"
       ]
     },
     "A4": {
       "passed": true,
       "details": [
-        "18 passed, 69 deselected in 69.89s (0:01:09)"
+        "18 passed, 69 deselected in 82.01s (0:01:22)"
       ]
     },
     "A5": {
       "passed": true,
       "details": [
-        "24 goldens identical on rerun with profile provenance; 6 passed, 81 deselected in 1.34s"
+        "24 goldens identical on rerun with profile provenance; 6 passed, 81 deselected in 1.92s"
       ]
     }
   },
   "golden_suite": "9",
-  "commit": "81901c5",
-  "checked_at": "2026-12-14T02:44:19Z"
+  "commit": "e33e4d3+dirty",
+  "checked_at": "2026-12-18T06:54:55Z"
 }

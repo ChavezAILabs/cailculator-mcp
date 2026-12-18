@@ -2,7 +2,229 @@
 
 All notable changes to the CAILculator MCP Server will be documented in this file.
 
-## [3.0.0] - unreleased (release pending approval)
+## [3.1.0] - 2026-12-17
+
+Newsroom fixes from the 3.0.0 smoke tests. Journalism profile 4.1.0; algebra profile unchanged.
+Found by running the released newsroom profile on live FEC data and Cal-Access exports
+(findings F1 to F42). Fixes to outputs that 3.0.0 could give wrongly are registered in
+CORRECTIONS.md as NC-1 to NC-10.
+
+### Added
+- `donor_overview`: one committee's money by source type (report totals), then its largest
+  donors, people and committees ranked apart, ties stated, refunds (FEC Schedule B 20A-C)
+  subtracted by date paid, joint-fundraising shares counted once, per-election limit notes
+  (names in the results, a count on the chart), tied donors as a table or CSV.
+- Reconciliation by report (F-REC-2) and many datasets in one `reconcile` call (F1, F2, F21).
+- Comparisons check that every dataset covers the same dates and withhold the headline when
+  they do not (F27).
+- Reporter's guide: `docs/newsroom/REPORTERS_GUIDE.md`.
+
+### Fixed
+- Charts use the plan's alpha and record its hash (F4); memo dollars are never added to direct
+  dollars (F10, F11); another plan's test is not called exploratory (F17); rows without an ID are
+  never one 100% source (F23); the local-file amendment rule runs before the filter (F18).
+- A local-file `id` may name several columns (F26); duplicate IDs across filings warn.
+- FEC lines 11D, 13, 14 and 15 are checked as bounds, not exact totals.
+- "Individuals, not itemized (not named)" replaces the "$200 or less" label (F28).
+- A reconciliation is restored from the workspace log in a new session, so a known gap still
+  blocks headlines (F29), and provenance reports it (F31); methods-note lines are dated (F32)
+  and name each measure's numerator and denominator (F34).
+- A reconciliation against a summary file that has since changed is marked stale and withholds
+  headlines (F33), and is never reported as plain "reconciled" (F38).
+- `donor_overview` does not draw a total as a source (F35), says when no donor column was
+  mapped (F36), and keeps long file paths off the chart (F37).
+- In a source checkout the build stamp is taken at server start and says
+  `+changed-since-start` when the checkout has moved on (F30). Release builds are unchanged.
+- A rejected FEC API key fails at once with a message naming where the key came from, never
+  the key; only rate limits, server errors and network errors are retried (F42). The key file is
+  read whether saved as UTF-8 (with or without a byte-order mark) or UTF-16 (Windows PowerShell),
+  and an empty key file or variable counts as no key.
+- `list_sources` gives each adapter's real version (it listed 1.1.0 for both; local_file is 1.3.0,
+  fec_api 1.3.1, the versions every load's provenance already carried).
+
+### Known limits
+- Listed in the reporter's guide (F1 e-filing fallback, F3, F5 to F9, F12 to F16, F19, F20,
+  F22, F24, F25).
+
+### Fixed — newsroom smoke tests in Claude Desktop (2026-12-16; docs/devnotes/newsroom_fec_fixes_DRAFT_2026-12-16.md)
+Four test rounds on live FEC data and a Cal-Access export. Six fixes for output that was wrong;
+each has a regression test from the round that found it. No golden value and no measured
+formula error changed.
+- **`chart` ignored the plan (F4).** It dropped `plan_hash` before its inner call, so a planned
+  chart printed alpha 0.05 instead of the plan's adjusted 0.025 (its "unusual" verdict could
+  contradict the planned test) and recorded no plan hash. The plan now passes through; the
+  chart says "Planned test … adjusted alpha" or "Exploratory", and its log entry and provenance
+  carry the plan hash. `plan_hash` is also accepted at the chart's top level.
+- **`top_donors` added memo gross to net transfers (F10).** With `include_memo`, a committee's
+  $2.12M of transfers and the $2.40M of donor shares itemized behind them were reported as one
+  $4.52M total, with shares on that. New `memo` argument: `exclude` (default), `only` (who is
+  behind the transfers) or `alongside` (memo dollars in separate fields and a separate total).
+  `include_memo: true` now means `alongside`. Memo dollars are never added to direct dollars.
+- **Per-type totals after a load included memo rows (F11)**, although data quality labeled
+  them "kept out of totals" (a Cal-Access committee: +$10,900). Totals are now without memo
+  rows; `memo_rows` and `memo_amount` are reported per type.
+- **Methods note called another plan's test exploratory (F17).** With two plans on one peer set,
+  each note listed the other's planned test as "exploratory (outside the plan)". Such tests
+  now have their own section, "Planned under other registered plans on these data", with the
+  plan hash, noted as not counted in this plan's alpha adjustment.
+- **`concentration` treated rows without a source ID as one source (F23).** A file with no
+  source ID mapped reported a 100% top share and HHI 10,000. Rows without an ID are now grouped
+  by name (as `top_donors`); rows with neither are reported as `unidentified` and never ranked.
+  When they are at least as large as the largest source, the top source is undetermined and
+  every share and the HHI are withheld; otherwise the HHI is noted as a lower bound. The
+  top-source share against a published total is withheld in the same case.
+- **Local files: filter ran before the amendment rule (F18).** If a filing's latest amendment
+  had no rows passing the filter, the older amendment's rows stayed current (test file: $150
+  where the answer is $50). The amendment rule now runs on every row first; the load reports
+  `groups_latest_version_filtered_out`. Local-file adapter 1.1.0 → 1.2.0.
+- **Reconciliation said a gap existed but not where (F1, F2).** Every FEC load now also
+  reconciles report by report (new formula F-REC-2): each row belongs to the filing it came
+  from, and each report gets `reconciled`, `reconciliation_gap` or `no_rows_for_report` (a
+  reported total with no itemized rows, e.g. line items the FEC has not processed yet, which
+  is what left two test committees' Oct.–Nov. gaps unexplained). The load names such reports
+  with a link to the filing. This also runs when the period is off report boundaries, where
+  period-level reconciliation cannot. FEC adapter 1.1.0 → 1.2.0. (Reading unprocessed
+  reports from the e-filing table is still open.)
+- **`reconcile` took one dataset at a time (F21).** It now takes `dataset_ids` with
+  `summaries` or with the source's own summary file (`summary_file`, `summary_schema`: the same
+  filter and amendment rule as loads). With a report column and `report_attr`, each dataset is
+  reconciled filing by filing too. Datasets with no summary are listed, not dropped. On the
+  Cal-Access extract, one call reconciled 172 committees and placed the 3 gaps in their filings.
+  The methods note lists where each gap is.
+- **FEC lines 14 and 15 were labeled "not itemized in rows" although rows were loaded.**
+  Offsets (14), other receipts (15), candidate contributions (11D) and loans (13A/13B) are
+  now checked against their summary lines as a bound: their published totals include
+  unitemized amounts, so rows must not exceed them (`within_summary`, with the implied
+  unitemized amount), and rows above the total are a `reconciliation_gap`.
+- **Duplicate IDs across filings are flagged.** When the duplicate-ID rule drops a row whose ID
+  first appeared in a different filing (an ID unique only within a filing, e.g. Cal-Access
+  TRAN_ID), the load warns on that dataset with the rows and dollars dropped, and names the
+  schema `id` that fixes it.
+- **Reconciliation is kept across sessions (F29).** A dataset reloaded in a new session (same
+  ID, so the same rows) had no reconciliation in memory: results said `not_reconciled` while the
+  methods note, reading the workspace log, reported the earlier session's reconciliation, and a
+  gap found earlier no longer withheld the headline. A load now restores the dataset's latest
+  logged reconciliation, marked `restored_from_log` with the log entry, when it ran and the
+  summary it used (summary file path and content hash, figures given in the call, or the FEC
+  reports); a new `reconcile` replaces it. Reconcile log entries now keep the summary figures
+  and their source, so restored share denominators work. Results list restored ones in
+  `plan.reconciliation_from_log`. The methods note marks a planned result whose data had a gap
+  found after it ran ("withheld now").
+- **A restored reconciliation is checked against its summary file (F33).** If the summary file
+  at the logged path has changed or is gone, the restored reconciliation is marked `stale`
+  (`summary_file_changed` / `summary_file_missing`), the load warns, comparisons withhold the
+  headline ("summary file changed since reconciliation"), `donor_overview` warns, and the
+  methods note lists it under "Stale reconciliations". Reconciling again replaces it.
+- **F33 also within a session.** The summary-file hash is checked again wherever reconciliation
+  status is used (comparisons, `donor_overview`, provenance, methods note), not only on restore,
+  so a file edited mid-session withholds the headline at once; restoring the file clears it.
+  Hashes are reused while a file's size and modification time are unchanged. The methods note
+  no longer counts a stale reconciliation as reconciled, and a stale reconcile does not count
+  as clearing an earlier gap. Provenance lists `reconciliation_stale`.
+- **Methods-note lines tell measures apart (F34).** Analysis log entries keep the measure's
+  numerator, denominator and window, and result lines print them, e.g. "share (all /
+  total_receipts, from the published figure 'total')"; older entries say "denominator not
+  recorded". Exploratory and pre-registration lines now say when they ran, like planned ones.
+  A peer_percentile line shows the subject's numerator and denominator amounts, "(150.00 of 150.00)".
+- **Provenance and methods-note follow-ups to F29 (F31, F32).** A load's provenance now reports
+  each dataset's actual reconciliation status (it said `not_run` for a reconciliation it had just
+  restored) and which were restored from the log. Each planned result in the methods note says
+  when it ran and its log entry, and a result withheld for a gap that was later reconciled says
+  so (it stays withheld until run again under the plan).
+- **The unnamed-individuals line is "Individuals, not itemized (not named)" (F28).** It had said
+  "$200 or less in total", but a gift is itemized only once the giver's cycle total passes $200
+  (FEC example: $75, then $185 itemized with a $260 total); earlier gifts stay in the unitemized
+  sum. On one test committee, 414 of 1,385 named people show a running total above their itemized gifts
+  (up to $196,730, an upper bound). The named line's explanation no longer says every gift is
+  listed.
+- **Comparisons check that every dataset covers the same dates (F27).** `peer_percentile` (and
+  any call comparing several datasets) returns `plan.dates`: `same`, `differ` or `not_declared`
+  (no dataset declares dates, e.g. local files loaded without `period`). When they differ the
+  call still runs, with a warning naming which datasets cover which dates, and the headline is
+  withheld (`plan.withheld: ["different dates"]`; the methods note says why). `register_plan`
+  warns at registration. A share of total receipts with no denominator because an FEC load is
+  off report boundaries now says so.
+- **A local-file `id` can name several columns (F26).** `id: ["FILING_ID", "TRAN_ID"]` joins the
+  values into one ID per row ("3164867|T123"), so IDs unique only within a filing no longer
+  collide across filings (local_file 1.3.0; dataset IDs change). A row with any ID column empty
+  gets no ID from the file, as before. On the Cal-Access extract, all 172 Assembly committees
+  and their 743 filings now reconcile in one call; with TRAN_ID alone three committees showed
+  gaps (rows dropped as duplicates: $25, $21,166.36, $25,967.85).
+- **Dataset IDs include the adapter and its version.** The same file loaded under local-file
+  1.1.0 ($150) and 1.2.0 ($50) had one ID; now a changed adapter gives a new ID, so a plan
+  registered on the old data does not match the new.
+- **Labels:** `concentration` and `top_donors` now say they group by source ID, else normalized
+  name (they said `source_id` while grouping by name); the `top_donors` note describes FEC
+  name-and-ZIP keys only for FEC data, and the mapped source column for local files.
+- **Chart titles were cut off (concentration).** Titles sat over the plot area, so long bar
+  labels pushed them past the right edge. Titles, subtitles, panel headings and warnings now
+  start at the figure's left edge and wrap to its width, for every chart. Long bar labels are
+  shortened from the middle (labels differing only at the end stay distinct; full labels stay in
+  the returned table). Chart titles use plain type names ("PACs and other committees", not
+  `other_committee`), and concentration bars show names, with the source ID in its own
+  `source_id` field (added to a bar label only when two sources share a name).
+
+### Added — `donor_overview`: who is donating (2026-12-16)
+- For reporters new to campaign finance: one committee's money by source type from its own
+  report totals (plain labels and explanations, each type's share of total receipts; a "not
+  broken down" row if the published types do not add up), then its largest donors in dollars
+  from the itemized rows (F-TOP-1; FEC default: people, parties, PACs and the candidate, with
+  transfers from allied committees left out and explained).
+- Ties: donors with equal dollars to the cent share a rank ("4 (tie)"; "4=" on the chart),
+  counted over every donor, and each tied amount is stated with how many donors share it and
+  how many fall past the cut.
+- Joint fundraising: each donor's share itemized behind a joint-fundraising transfer is added
+  to that donor's total once, with direct gifts and the share shown as stacked parts (and as
+  columns). The chart notes the gross shares against the transfers received, transfers with no
+  donors itemized behind them, and shares behind transfers outside the dates, which are left
+  out. `include_joint_fundraising: false` ranks direct gifts only and says so on the chart.
+  Conduit memo rows (e.g. ActBlue, repeating an itemized gift) never count.
+- Small-donor labels say the $200 is each donor's total, not the size of one gift
+  ("Individuals, $200 or less in total (not named)").
+- Chart text is never read as math: two dollar signs in one line had been typeset as a formula.
+- One chart with the committee name, date range, tie notes and any warning printed on it:
+  parts of the period no filed report covers, reports with totals but no itemized rows yet
+  (F-REC-2), rows that do not add up to the report totals. Plus how-to-read notes.
+- **Refunds (smoke test, 2026-12-16).** Two people showed $11,200 and $11,000, above the
+  $7,000 primary-plus-general limit: the campaign had refunded $4,200 and $4,000 on Schedule B,
+  which was never loaded, while the heading said "net of refunds". Full FEC loads now fetch
+  refunds of contributions (Schedule B lines 20A–C, dated from the start of the period through
+  today; fec_api 1.3.0, so dataset IDs change) and match each to its donor (committee ID; name
+  and 5-digit ZIP; then the name without titles if that names one donor). They are counted by
+  the date paid, as the reports count them: a refund paid in the period is subtracted, even for
+  an earlier gift (flagged when larger than the donor's gifts in the period); one paid after it
+  is listed, not subtracted. Unmatched refunds are listed. Loaded refunds are checked against
+  the reports' refund lines per report and for the period, with a warning where they differ.
+  Refunds made by a joint fundraising committee are on its own filings and say so. A load
+  limited to some lines does not fetch refunds, and the chart says "before refunds".
+- **Per-election breakdown and limit note.** Rows keep their election designation (primary,
+  general, ...); each person's dollars are given per election, and when one election's dollars
+  as loaded are above the individual limit, a neutral note says to check the filing
+  (redesignations, reattributions and refunds may not be in the rows).
+- **People and committees ranked separately**, each with its own ties: 56 PACs tied at $10,000
+  had crowded every person off a test committee's list.
+- **Panel headings give the date the itemized rows run through** (the end of the last report
+  with rows), and the dollar axes use compact, non-overlapping ticks ($500K, $1.5M).
+- **Smoke-test rerun (2026-12-16).** Refunds filed as negative amounts are counted as paid where the
+  report's own refund line says so (one donor: -$3,500 and -$1,500 filed, $5,000 on the
+  amended Q1 2025 line 20A); other negative rows are kept and warned about. A refund matching no
+  loaded donor is looked up among the committee's earlier receipts (fec_api 1.3.1) and, if
+  found, matched to that donor with the earlier gifts listed. The refund note now gives what
+  was paid, what was subtracted and what was not, and they add up (it had given the signed
+  total as "subtracted"). The per-election limit check covers every person, not only those
+  listed, and says when a refund's designation does not match its gift's. A tie that runs past
+  the list is one gray bar ("265 donors tied, $7,000.00 each") instead of an arbitrary few of
+  its names; the whole tie is returned on request as a table (`tied_table`) or CSV
+  (`ties_csv`). The source type "Refunds and rebates" is now "Money back on campaign spending"
+  (line 15 offsets), so it is not read as refunds to donors.
+- Limit notes name people, so they stay in the results (`limit_notes`, each person's
+  `limit_note`) and leave the chart image and its alt text, which give only a count ("2 donor
+  records need a filing check"). The tied-donor CSV starts with the FEC use restriction
+  (52 U.S.C. 30111(a)(4)) on a line beginning with "#".
+- `top_donors` and `concentration` say their dollars are before refunds (the FEC files refunds
+  as disbursements); "net dollars" wording is gone where it implied otherwise.
+
+## [3.0.0] - 2026-12-13
 
 A major release that narrows CAILculator to what holds up. Two profiles remain: the
 **algebra profile** (zero-divisor computing, 16D to 256D, in Cayley-Dickson and Clifford

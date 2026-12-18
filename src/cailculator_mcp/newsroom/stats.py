@@ -14,12 +14,13 @@ import math
 import statistics
 from collections import defaultdict
 from datetime import date, timedelta
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from .records import (Record, envelope, require_record_types, searched, select, total)
 
-UNIDENTIFIED = "(unidentified source)"
 _RECORD_FIELDS = {f.name for f in dataclasses.fields(Record)}
+# What "grouped by source" means (source_key): the ID, else the normalized name.
+_BY_SOURCE = "source_id, else normalized source name (rows with neither: unidentified, not ranked)"
 
 
 def _getter(key: Union[str, Callable[[Record], Optional[str]]]) -> Callable[[Record], Any]:
@@ -147,19 +148,43 @@ def concentration(records: Sequence[Record], record_types: Optional[Sequence[str
     """Top-source shares and the Herfindahl-Hirschman index (F-CONC-1, F-HHI-1)."""
     record_types = require_record_types(records, record_types, "concentration")
     rows = select(records, record_types, include_memo)
-    scope = searched(records, record_types, include_memo, grouped_by=key if isinstance(key, str) else "custom")
-    getter = _getter(key)
+    scope = searched(records, record_types, include_memo,
+                     grouped_by=_BY_SOURCE if key == "source_id" else (key if isinstance(key, str) else "custom"))
+    # Default key: the source ID, else the normalized name (as top_donors). Rows with neither stay
+    # in the total but are never ranked as one source: lumped together they would read as a single
+    # source holding all their dollars (smoke test 2026-12-16, F23: 100% share, HHI 10,000).
+    getter = source_key if key == "source_id" else _getter(key)
     by_source: Dict[str, float] = defaultdict(float)
+    unid_rows: List[Record] = []
     for r in rows:
-        by_source[getter(r) or UNIDENTIFIED] += r.amount
-    tot = math.fsum(by_source.values())
+        k = getter(r)
+        if k:
+            by_source[k] += r.amount
+        else:
+            unid_rows.append(r)
+    unid_amount = math.fsum(r.amount for r in unid_rows)
+    tot = math.fsum([*by_source.values(), unid_amount])     # as before 3.0.0's fix: sum of per-source sums
     if not rows or tot <= 0:
         return envelope("concentration", "F-CONC-1", "measured", value=None, total=tot,
                         reason="no rows of these types" if not rows else "total is not positive",
                         **scope)
+    unidentified = {"n_rows": len(unid_rows), "amount": unid_amount, "share": unid_amount / tot}
     ranked = sorted(by_source.items(), key=lambda kv: (-kv[1], kv[0]))
+    if unid_rows and (not ranked or unid_amount >= ranked[0][1]):
+        why = (f"{unidentified['share']:.1%} of the dollars have no source ID or name, at least as much as "
+               "the largest identified source, so the top source cannot be determined. Map a source ID "
+               "(or source name), or choose another key.")
+        return envelope(
+            "concentration", "F-CONC-1", "measured",
+            value=None, reason=why, total=tot, n_rows=len(rows), n_sources=len(ranked),
+            top_source=None, top_source_undetermined=True,
+            largest_identified_source={"id": ranked[0][0], "amount": ranked[0][1]} if ranked else None,
+            top_n_share={str(k): None for k in top_n},
+            hhi={"formula": "F-HHI-1", "value": None, "points": None, "reason": why},
+            sources=[{"id": k, "amount": a, "share": None} for k, a in ranked],
+            unidentified=unidentified, negative_sources=[], **scope)
     shares = [a / tot for _, a in ranked]
-    negative = [k for k, a in ranked if a < 0]
+    negative = [k for k, a in ranked if a < 0] + (["(unidentified rows)"] if unid_amount < 0 else [])
     if negative:
         # With a negative source the "shares" are not fractions of the total: [1000, -900]
         # gives a top share of 10.0 (1000%) and HHI 181 (1,810,000 points). Every share-based
@@ -173,73 +198,126 @@ def concentration(records: Sequence[Record], record_types: Optional[Sequence[str
             top_n_share={str(k): None for k in top_n},
             hhi={"formula": "F-HHI-1", "value": None, "points": None, "reason": why},
             sources=[{"id": k, "amount": a, "share": None} for k, a in ranked],
-            negative_sources=negative,
+            negative_sources=negative, unidentified=unidentified,
             **scope)
     h = math.fsum(sh * sh for sh in shares)
+    hhi: Dict[str, Any] = {"formula": "F-HHI-1", "value": h, "points": 10_000 * h}
+    if unid_rows:
+        hhi["note"] = (f"lower bound: {unidentified['share']:.1%} of the dollars have no source ID or name and "
+                       "are not counted as sources")
     return envelope(
         "concentration", "F-CONC-1", "measured",
         value=shares[0], total=tot, n_rows=len(rows), n_sources=len(ranked),
         top_source={"id": ranked[0][0], "amount": ranked[0][1]},
         top_n_share={str(k): math.fsum(shares[:k]) for k in top_n},
-        hhi={"formula": "F-HHI-1", "value": h, "points": 10_000 * h},
+        hhi=hhi,
         sources=[{"id": k, "amount": a, "share": a / tot} for k, a in ranked],
-        negative_sources=[],
+        unidentified=unidentified, negative_sources=[],
         **scope)
 
 
 # --- Timing ------------------------------------------------------------------------
 
+def source_key(r: Record) -> Optional[str]:
+    """A row's source for grouping: its source ID; without one, its normalized name as
+    ``name:<name>`` (e.g. an FEC organization filed without an ID); None when it has neither."""
+    if r.source_id:
+        return r.source_id
+    if (r.source_name or "").strip():
+        from .entities import normalize_name
+        return "name:" + normalize_name(r.source_name)
+    return None
+
+
+MEMO_MODES = ("exclude", "only", "alongside")
+_SHARE_NOTE = "shares withheld: the total is not positive or a source's net amount is negative (F-CONC-1)"
+
+
 def top_donors(records: Sequence[Record], record_types: Optional[Sequence[str]], n: int = 50,
-               include_memo: bool = False) -> Dict[str, Any]:
-    """The n largest sources by net dollars, with each one's rows, largest gift and dates (F-TOP-1)."""
+               include_memo: bool = False, memo: Optional[str] = None) -> Dict[str, Any]:
+    """The n largest sources by dollars (negative rows subtracted), with each one's rows, largest gift
+    and dates (F-TOP-1). Refunds filed as disbursements (FEC Schedule B) are not in ``records``.
+
+    ``memo``: "exclude" (default) ranks direct rows only; "only" ranks memo rows only (e.g. the
+    donor shares itemized behind joint-fundraising transfers); "alongside" ranks by direct dollars
+    and reports each source's memo dollars in a separate column with a separate total. Memo
+    dollars are never added to direct dollars: memo rows itemize money already counted (net) in
+    another row (L19; smoke test 2026-12-16, F10). ``include_memo=True`` means "alongside".
+    """
+    mode = memo or ("alongside" if include_memo else "exclude")
+    if mode not in MEMO_MODES:
+        raise ValueError(f"memo must be one of {MEMO_MODES}, got {mode!r}")
     record_types = require_record_types(records, record_types, "top_donors")
-    rows = select(records, record_types, include_memo)
-    scope = searched(records, record_types, include_memo, grouped_by="source_id")
-    groups: Dict[str, List[Record]] = defaultdict(list)
-    unidentified: List[Record] = []
-    for r in rows:
-        if r.source_id:
-            groups[r.source_id].append(r)
-        elif (r.source_name or "").strip():
-            # No ID (e.g. an FEC organization filed without one): grouped by its normalized name.
-            from .entities import normalize_name
-            groups["name:" + normalize_name(r.source_name)].append(r)
-        else:
-            unidentified.append(r)
-    tot = math.fsum(r.amount for r in rows)
+    picked = select(records, record_types, include_memo=mode != "exclude")
+    direct = [r for r in picked if not r.memo]
+    memo_rows = [r for r in picked if r.memo]
+    main = memo_rows if mode == "only" else direct
+    side = memo_rows if mode == "alongside" else []
+    scope = searched(records, record_types, mode != "exclude", grouped_by=_BY_SOURCE, memo_mode=mode)
+
+    def group(rows: List[Record]) -> Tuple[Dict[str, List[Record]], List[Record]]:
+        g: Dict[str, List[Record]] = defaultdict(list)
+        unid: List[Record] = []
+        for r in rows:
+            k = source_key(r)
+            (g[k] if k else unid).append(r)
+        return g, unid
+
+    groups, unidentified = group(main)
+    side_groups, side_unid = group(side)
+    tot = math.fsum(r.amount for r in main)
+    side_tot = math.fsum(r.amount for r in side)
     sums = {k: math.fsum(r.amount for r in g) for k, g in groups.items()}
+    side_sums = {k: math.fsum(r.amount for r in g) for k, g in side_groups.items()}
     negative = sorted(k for k, a in sums.items() if a < 0)
+    side_negative = sorted(k for k, a in side_sums.items() if a < 0)
     shares_ok = tot > 0 and not negative
-    ranked = sorted(sums, key=lambda k: (-sums[k], k))
+    side_ok = side_tot > 0 and not side_negative
+    keys = set(sums) | set(side_sums)
+    ranked = sorted(keys, key=lambda k: (-sums.get(k, 0.0), -side_sums.get(k, 0.0), k))
 
     def donor(k: str) -> Dict[str, Any]:
-        g = groups[k]
+        g, sg = groups.get(k, []), side_groups.get(k, [])
+        both = g + sg
         names: Dict[str, int] = defaultdict(int)
-        for r in g:
+        for r in both:
             if r.source_name:
                 names[r.source_name] += 1
-        latest = max(g, key=lambda r: (r.date or date.min, r.id))
-        dated = [r.date for r in g if r.date]
-        return {"id": k, "name": min(names, key=lambda x: (-names[x], x)) if names else None,
-                "other_names": sorted(set(names) - {min(names, key=lambda x: (-names[x], x))}) if names else [],
-                "amount": sums[k], "share": sums[k] / tot if shares_ok else None, "n_rows": len(g),
-                "largest_row": max(r.amount for r in g),
-                "first_date": min(dated).isoformat() if dated else None,
-                "last_date": max(dated).isoformat() if dated else None,
-                "latest": {f: latest.attrs.get(c) for f, c in (("employer", "contributor_employer"),
-                                                               ("occupation", "contributor_occupation"),
-                                                               ("city", "contributor_city"),
-                                                               ("state", "contributor_state"))},
-                "_rows": sorted(g, key=lambda r: (-r.amount, r.id))}
+        latest = max(both, key=lambda r: (r.date or date.min, r.id))
+        dated = [r.date for r in both if r.date]
+        amount = sums.get(k, 0.0)
+        d = {"id": k, "name": min(names, key=lambda x: (-names[x], x)) if names else None,
+             "other_names": sorted(set(names) - {min(names, key=lambda x: (-names[x], x))}) if names else [],
+             "amount": amount, "share": amount / tot if shares_ok else None, "n_rows": len(g),
+             "largest_row": max(r.amount for r in g) if g else None,
+             "first_date": min(dated).isoformat() if dated else None,
+             "last_date": max(dated).isoformat() if dated else None,
+             "latest": {f: latest.attrs.get(c) for f, c in (("employer", "contributor_employer"),
+                                                            ("occupation", "contributor_occupation"),
+                                                            ("city", "contributor_city"),
+                                                            ("state", "contributor_state"))},
+             "_rows": sorted(both, key=lambda r: (-r.amount, r.id))}
+        if mode == "alongside":
+            m = side_sums.get(k, 0.0)
+            d.update(memo_amount=m, memo_share=m / side_tot if side_ok else None, memo_n_rows=len(sg))
+        return d
+
     out = [donor(k) for k in ranked[:n]]
-    return envelope(
-        "top_donors", "F-TOP-1", "measured", donors=out, n_donors=len(ranked), total=tot, n_rows=len(rows),
+    fields: Dict[str, Any] = dict(
+        donors=out, n_donors=len(ranked), total=tot, n_rows=len(main), memo_mode=mode,
         truncated=len(ranked) > n, max_results=n,
         unidentified={"n_rows": len(unidentified), "amount": math.fsum(r.amount for r in unidentified)},
-        negative_sources=negative,
-        share_note=None if shares_ok else ("shares withheld: the total is not positive or a source's net "
-                                           "amount is negative (F-CONC-1)"),
-        **scope)
+        negative_sources=negative, share_note=None if shares_ok else _SHARE_NOTE)
+    if mode == "only":
+        fields["amounts_are"] = "memo rows only (itemizations behind other rows); not added to any direct total"
+    if mode == "alongside":
+        fields.update(
+            memo_total=side_tot, memo_n_rows=len(side),
+            memo_unidentified={"n_rows": len(side_unid), "amount": math.fsum(r.amount for r in side_unid)},
+            memo_negative_sources=side_negative, memo_share_note=None if side_ok else _SHARE_NOTE,
+            amounts_are=("amount and total: direct rows; memo_amount and memo_total: memo rows, shown "
+                         "alongside and never added (memo rows itemize money already counted in other rows)"))
+    return envelope("top_donors", "F-TOP-1", "measured", **fields, **scope)
 
 
 def quarter_end(d: date) -> date:

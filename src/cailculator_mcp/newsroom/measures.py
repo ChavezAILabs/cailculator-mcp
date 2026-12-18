@@ -60,6 +60,8 @@ def compute(dataset, spec: Dict[str, Any]) -> Tuple[Optional[float], Dict[str, A
     # share
     if spec.get("numerator", "all") == "top_source":
         c = concentration(recs, types)
+        if c.get("top_source_undetermined"):    # unidentified rows at least as large as any source
+            return None, {"reason": c["reason"]}
         # The top source's dollars over a published denominator stay meaningful even when
         # another source nets negative (only within-group shares are withheld then).
         num = (c.get("top_source") or {}).get("amount", 0.0)
@@ -73,6 +75,9 @@ def compute(dataset, spec: Dict[str, Any]) -> Tuple[Optional[float], Dict[str, A
         else:
             den = (dataset.summary or {}).get(cat)
         if den is None:
+            if getattr(dataset, "adapter", None) == "fec_api":
+                return None, {"reason": f"no published figure {cat!r}: the load's dates are not on report "
+                                        f"boundaries, so no report total covers them"}
             return None, {"reason": f"no published figure {cat!r} on this dataset; run reconcile with its summary"}
     else:
         den = total(select(recs, den_spec["record_types"]))

@@ -1,6 +1,6 @@
 {
   "name": "journalism",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "scope": "Newsroom: plain, reproducible checks on public and private records (campaign finance at federal, state, county and city levels, and other tabular data), with reconciliation to published totals, pre-registered plans, peer comparisons and an audit trail. Reports how unusual a result is, never why.",
   "categories": [
     "Campaign finance",
@@ -20,6 +20,7 @@
     "resolve_entity",
     "name_watch",
     "top_donors",
+    "donor_overview",
     "register_plan",
     "peer_percentile",
     "concentration",
@@ -43,6 +44,7 @@
     "resolve_entity",
     "name_watch",
     "top_donors",
+    "donor_overview",
     "register_plan",
     "peer_percentile",
     "concentration",

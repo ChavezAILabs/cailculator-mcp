@@ -13,9 +13,9 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .records import Record
 
@@ -35,6 +35,11 @@ class Dataset:
     summary: Optional[Dict[str, float]] = None       # published figures, from reconcile
     summary_total: Optional[float] = None
     reconciliation: Optional[Dict[str, Any]] = None
+    split_value: Optional[str] = None                # the split_by value, for datasets from a split load
+    period: Optional[Tuple[date, date]] = None       # the load's period, when it had one
+    report_check: Optional[Dict[str, Any]] = None    # reports found and located gaps (F-REC-2)
+    refunds: List[Record] = field(default_factory=list)  # contribution refunds (FEC Schedule B), apart from records
+    refund_check: Optional[Dict[str, Any]] = None    # refunds loaded, reconciled and matched to donors
 
 
 def _utc_now() -> str:

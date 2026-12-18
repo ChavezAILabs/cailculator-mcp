@@ -125,6 +125,8 @@ def test_full_run(ws):
     ids, h, out = full_run(ws)
     s = out["share_vs_peers"]
     assert s["plan"]["status"] == "planned" and s["plan"]["headline_eligible"] is True
+    # Local loads without `period` declare no dates: said, not blocked (F27).
+    assert s["plan"]["dates"]["status"] == "not_declared" and s["plan"]["withheld"] == []
     assert (s["n_peers"], s["peers_at_or_below"], s["rank_from_top"]) == (31, 28, 4)
     assert s["subject_value"] == pytest.approx(346_845.83 / 1_154_220.33, rel=1e-12)
     assert s["rank_test"]["alpha"] == pytest.approx(0.025)        # 0.05 / 2 planned tests
@@ -146,6 +148,27 @@ def test_full_run(ws):
     md = note["markdown"]
     assert h in md and "not why it exists" in md and "run before the plan was registered" in md
     assert "adjusted alpha 0.025" in md
+
+
+def test_methods_note_lists_other_plans_tests_as_planned(ws):
+    # Smoke test 2026-12-16 (F17): two plans on one peer set; each methods note called the other
+    # plan's planned test "exploratory (outside the plan)".
+    ids = load_all(write_csvs(ws / "data"))
+    a = run("register_plan", plan_args(ids))["plan_hash"]
+    b_args = {**plan_args(ids), "title": "Second plan, same peers",
+              "measures": [{"tool": "peer_percentile", "record_types": T, "measure_spec": SHARE_SPEC}]}
+    b = run("register_plan", b_args)["plan_hash"]
+    assert run("peer_percentile", {**_peer_args(ids), "plan_hash": a})["plan"]["status"] == "planned"
+    assert run("peer_percentile", {**_peer_args(ids), "plan_hash": b})["plan"]["status"] == "planned"
+    run("peer_percentile", _peer_args(ids))                                    # no plan: exploratory
+    for mine, other in ((a, b), (b, a)):
+        note = run("methods_note", {"plan_hash": mine})
+        assert note["sections"]["planned"] == 1 and note["sections"]["planned_under_other_plans"] == 1
+        assert note["sections"]["exploratory"] == 1
+        md = note["markdown"]
+        other_section = md.split("**Planned under other registered plans on these data.**")[1].split("**Exploratory")[0]
+        assert other in other_section and "Not counted in this plan's alpha adjustment" in md
+        assert other not in md.split("**Exploratory (not headline findings).**")[1]
 
 
 def test_provenance_carries_newsroom_fields(ws):
@@ -380,12 +403,32 @@ def test_charts(ws):
     peer = out["peer_comparison"]
     assert sum(row["subject"] for row in peer["data"]) == 1 and len(peer["data"]) == 32
     assert "Top-source share of total receipts" in peer["alt_text"]
-    assert out["concentration"]["data"][0]["label"] == "AFFILIATED FUND (C90000002)"
+    # Names on the bars; the ID in its own field (an ID is added to the label only for shared names).
+    assert out["concentration"]["data"][0]["label"] == "AFFILIATED FUND"
+    assert out["concentration"]["data"][0]["source_id"] == "C90000002"
     # The category that leads by count is shown even though its dollars are small (L8).
     amazon = next(row for row in out["confound"]["data"] if row["category"] == "amazon")
     assert amazon["share_of_rows"] == 0.48 and amazon["share_of_dollars"] == pytest.approx(420 / 47_720)
     again = run("chart", {"kind": "peer_comparison", "arguments": _peer_args(ids)})
     assert again["image_data"] == peer["image_data"]                           # deterministic image
+
+
+def test_chart_uses_plan_alpha_and_records_plan(ws):
+    # Smoke test 2026-12-16 (F4): a planned chart printed alpha 0.05 instead of the plan's 0.025 and
+    # recorded no plan hash, because the chart dropped plan_hash before the inner call.
+    ids = load_all(write_csvs(ws / "data"))
+    h = run("register_plan", plan_args(ids))["plan_hash"]                   # 2 peer tests -> 0.025
+    planned = run("chart", {"kind": "peer_comparison", "arguments": {**_peer_args(ids), "plan_hash": h}})
+    assert planned["plan"] == {"plan_hash": h, "status": "planned"}
+    assert "planned test" in planned["alt_text"] and "adjusted alpha 0.025" in planned["alt_text"]
+    top = run("chart", {"kind": "peer_comparison", "arguments": _peer_args(ids), "plan_hash": h})
+    assert top["plan"]["status"] == "planned" and top["image_data"] == planned["image_data"]
+    explo = run("chart", {"kind": "peer_comparison", "arguments": _peer_args(ids)})
+    assert explo["plan"]["status"] == "exploratory" and explo["plan"]["plan_hash"] is None
+    assert "exploratory:" in explo["alt_text"] and "alpha 0.05" in explo["alt_text"]
+    charts = [e for e in nsession.get_session().read_log() if e.get("event") == "chart"]
+    assert [e["plan_hash"] for e in charts] == [h, h, None]
+    assert not [e for e in nsession.get_session().read_log() if e.get("event") == "analysis"]  # charts stay quiet
 
 
 def test_private_chart_hides_source_names(ws):
@@ -447,6 +490,10 @@ def test_list_sources_names_adapters_and_provenance(ws):
         if info["status"] == "ready":
             assert info["version"] and info["reads"], name
     assert "30111(a)(4)" in sources["fec_api"]["notice"]
+    # The listed version is the one stamped on loads (it once said 1.1.0 for both).
+    from cailculator_mcp.newsroom.adapters import fec_api, local_file
+    assert sources["fec_api"]["version"] == fec_api.VERSION
+    assert sources["local_file"]["version"] == local_file.VERSION
     assert out["provenance"]["profile"]["name"] == "journalism"
 
 
@@ -514,3 +561,165 @@ def test_name_watch_tool_negative_control_and_privacy(ws, tmp_path):
     assert not r["success"] and r["clarification_needed"]
     r = run("name_watch", {"dataset_id": ds})
     assert r["clarification_needed"]
+
+
+# --- Same dates (F27) --------------------------------------------------------------
+
+def test_peer_comparison_needs_the_same_dates(ws):
+    # Nothing checked that a subject and its peers cover the same dates (guide check, 2026-12-16).
+    # Every dataset is loaded for 2025; one peer is then loaded for the first half only.
+    paths = write_csvs(ws / "data")
+    year = ["2025-01-01", "2025-12-31"]
+    ids = load_all(paths, period=year)
+    peers = [d for c, d in ids.items() if c != fx.SUBJECT]
+    odd_cid = sorted(c for c in ids if c != fx.SUBJECT)[0]
+    odd = run("load_dataset", {"path": str(paths[odd_cid]), "schema": SCHEMA, "name": "Half-year peer",
+                               "period": ["2025-01-01", "2025-06-30"]})["dataset_id"]
+    args = {"subject_dataset_id": ids[fx.SUBJECT], "record_types": T, "measure_spec": SHARE_SPEC}
+
+    # Same dates: checked and fine.
+    h = run("register_plan", plan_args(ids))["plan_hash"]
+    same = run("peer_percentile", {**args, "peer_dataset_ids": peers, "plan_hash": h})
+    assert same["plan"]["dates"] == {"status": "same", "period": year}
+    assert same["plan"]["headline_eligible"] is True and "warnings" not in same
+
+    # One peer over different dates: warned at registration, the call runs, the headline is withheld.
+    mixed = [odd if d == ids[odd_cid] else d for d in peers]
+    pa = plan_args(ids)
+    pa["peer_definition"] = {**pa["peer_definition"], "peer_dataset_ids": mixed}
+    reg = run("register_plan", pa)
+    assert any("do not cover the same dates" in w for w in reg["warnings"])
+    r = run("peer_percentile", {**args, "peer_dataset_ids": mixed, "plan_hash": reg["plan_hash"]})
+    assert r["success"] and r["plan"]["status"] == "planned"
+    assert r["plan"]["headline_eligible"] is False and r["plan"]["withheld"] == ["different dates"]
+    d = r["plan"]["dates"]
+    assert d["status"] == "differ" and [g["period"] for g in d["groups"]] == [year, ["2025-01-01", "2025-06-30"]]
+    assert d["groups"][1]["dataset_ids"] == [odd]
+    [w] = r["warnings"]
+    assert "2025-01-01 to 2025-06-30: Half-year peer (1)" in w and "headline is withheld" in w
+    md = run("methods_note", {"plan_hash": reg["plan_hash"]})["markdown"]
+    assert "(withheld: different dates)" in md
+
+    # A peer with no declared dates among peers that declare them also differs.
+    bare = run("load_dataset", {"path": str(paths[odd_cid]), "schema": SCHEMA, "name": "Undated peer"})["dataset_id"]
+    r2 = run("peer_percentile", {**args, "peer_dataset_ids": [bare if x == ids[odd_cid] else x for x in peers]})
+    assert r2["plan"]["dates"]["status"] == "differ" and "no declared dates: Undated peer (1)" in r2["warnings"][0]
+
+
+# --- Reconciliation across sessions (F29) ------------------------------------------
+
+def _wrong_reconcile(dataset_id):
+    return run("reconcile", {"dataset_id": dataset_id, "summary": {"transfers_from_authorized": 1.0},
+                             "summary_total": 1.0, "mapping": {"transfer_authorized": "transfers_from_authorized"},
+                             "tolerance": 0.01})
+
+
+def test_reconciliation_is_restored_in_a_new_session(ws):
+    # Desktop 2026-12-16: the methods note called datasets reconciled (from an earlier session's log)
+    # while the session's results said not_reconciled, and a gap known from the log did not block.
+    paths = write_csvs(ws / "data")
+    ids = load_all(paths)
+    gap = _wrong_reconcile(ids[fx.SUBJECT])
+    assert gap["status"] == "reconciliation_gap"
+    h = run("register_plan", plan_args(ids))["plan_hash"]
+    log = nsession.get_session().read_log()
+    seq = max(e["seq"] for e in log if e.get("event") == "reconcile" and e["dataset_id"] == ids[fx.SUBJECT])
+
+    nsession.reset_session(ws / "workspace", clock=lambda: CLOCK)      # a new session, same workspace
+    loads = {c: run("load_dataset", {"path": str(p), "schema": SCHEMA, "name": fx.committees()[c]["name"]})
+             for c, p in paths.items()}
+    assert {c: r["dataset_id"] for c, r in loads.items()} == ids
+    restored = loads[fx.SUBJECT]["reconciliation"]
+    assert restored["status"] == "reconciliation_gap"
+    # The load's provenance reports the restored status, not not_run.
+    prov = loads[fx.SUBJECT]["provenance"]["newsroom"]
+    assert prov["reconciliation_status"] == {ids[fx.SUBJECT]: "reconciliation_gap"}
+    assert prov["reconciliation_restored_from_log"] == {ids[fx.SUBJECT]: seq}
+    assert restored["restored_from_log"] == {"log_seq": seq, "time_utc": CLOCK,
+                                             "summary_source": {"kind": "figures_given"}}
+    assert restored["note"].startswith(f"Restored from this workspace's log (entry {seq}, {CLOCK}): reconciled "
+                                       f"against summary figures given in the reconcile call.")
+    peers = [d for c, d in ids.items() if c != fx.SUBJECT]
+    args = {"subject_dataset_id": ids[fx.SUBJECT], "peer_dataset_ids": peers, "record_types": T,
+            "measure_spec": SHARE_SPEC, "plan_hash": h}
+    r = run("peer_percentile", args)
+    p = r["plan"]
+    assert p["not_reconciled"] == [] and p["reconciliation_blocks"] == [ids[fx.SUBJECT]]
+    assert p["headline_eligible"] is False and p["withheld"] == ["reconciliation gap"]
+    assert p["reconciliation_from_log"][ids[fx.SUBJECT]]["log_seq"] == seq
+    assert r["subject_value"] is not None             # the logged summary total is restored too
+    md = run("methods_note", {"plan_hash": h})["markdown"]
+    assert "(withheld: reconciliation gap)" in md
+
+    # A new reconcile replaces the restored one.
+    cats, tot = fx.summary(fx.SUBJECT)
+    run("reconcile", {"dataset_id": ids[fx.SUBJECT], "summary": cats, "summary_total": tot,
+                      "mapping": {"transfer_authorized": "transfers_from_authorized"},
+                      "summary_only": ["individual_unitemized"], "tolerance": 0.01})
+    again = run("peer_percentile", args)
+    assert again["plan"]["headline_eligible"] is True and again["plan"]["reconciliation_blocks"] == []
+    assert ids[fx.SUBJECT] not in again["plan"]["reconciliation_from_log"]
+
+
+def test_methods_note_marks_a_result_whose_gap_was_found_later(ws):
+    paths = write_csvs(ws / "data")
+    ids = load_all(paths)
+    h = run("register_plan", plan_args(ids))["plan_hash"]
+    peers = [d for c, d in ids.items() if c != fx.SUBJECT]
+    r = run("peer_percentile", {"subject_dataset_id": ids[fx.SUBJECT], "peer_dataset_ids": peers,
+                                "record_types": T, "measure_spec": SHARE_SPEC, "plan_hash": h})
+    assert r["plan"]["headline_eligible"] is True
+    _wrong_reconcile(ids[fx.SUBJECT])                  # the gap is found after the result ran
+    md = run("methods_note", {"plan_hash": h})["markdown"]
+    assert f"(withheld now: reconciliation gap on `{ids[fx.SUBJECT]}` found after this result ran)" in md
+
+
+def test_methods_note_dates_results_and_marks_a_cleared_gap(ws):
+    # Desktop 2026-12-16 (plan 8fb490...): three planned results with identical numbers, one marked
+    # "withheld: reconciliation gap", nothing saying when each ran or that the gap was later fixed.
+    paths = write_csvs(ws / "data")
+    ids = load_all(paths)
+    _wrong_reconcile(ids[fx.SUBJECT])
+    h = run("register_plan", plan_args(ids))["plan_hash"]
+    peers = [d for c, d in ids.items() if c != fx.SUBJECT]
+    args = {"subject_dataset_id": ids[fx.SUBJECT], "peer_dataset_ids": peers, "record_types": T,
+            "measure_spec": TIMING_SPEC, "plan_hash": h}
+    run("peer_percentile", args)                                   # withheld: the gap
+    cats, tot = fx.summary(fx.SUBJECT)
+    run("reconcile", {"dataset_id": ids[fx.SUBJECT], "summary": cats, "summary_total": tot,
+                      "mapping": {"transfer_authorized": "transfers_from_authorized"},
+                      "summary_only": ["individual_unitemized"], "tolerance": 0.01})
+    run("peer_percentile", args)                                   # eligible now
+    log = nsession.get_session().read_log()
+    runs = [e for e in log if e.get("event") == "analysis" and e.get("plan_hash") == h]
+    fix = max(e["seq"] for e in log if e.get("event") == "reconcile" and e["dataset_id"] == ids[fx.SUBJECT])
+    assert runs[0]["reconciliation_blocks"] == [ids[fx.SUBJECT]] and runs[1]["reconciliation_blocks"] == []
+    md = run("methods_note", {"plan_hash": h})["markdown"]
+    lines = [x for x in md.splitlines() if x.startswith("- peer_percentile")]
+    assert len(lines) == 2
+    assert f"; ran {CLOCK} (log entry {runs[0]['seq']}) (withheld: reconciliation gap; the gap has since been " \
+           f"cleared: `{ids[fx.SUBJECT]}` reconciled at log entry {fix} ({CLOCK}). Run it again under the plan " \
+           f"to use it)." in lines[0]
+    assert lines[1].endswith(f"; ran {CLOCK} (log entry {runs[1]['seq']}).")
+
+
+def test_cleared_gap_is_found_for_results_logged_before_blocks_were_kept(ws):
+    # Plan 8fb490 was run before analysis entries recorded their blocks: infer them from the log.
+    paths = write_csvs(ws / "data")
+    ids = load_all(paths)
+    _wrong_reconcile(ids[fx.SUBJECT])
+    h = run("register_plan", plan_args(ids))["plan_hash"]
+    peers = [d for c, d in ids.items() if c != fx.SUBJECT]
+    run("peer_percentile", {"subject_dataset_id": ids[fx.SUBJECT], "peer_dataset_ids": peers, "record_types": T,
+                            "measure_spec": TIMING_SPEC, "plan_hash": h})
+    cats, tot = fx.summary(fx.SUBJECT)
+    run("reconcile", {"dataset_id": ids[fx.SUBJECT], "summary": cats, "summary_total": tot,
+                      "mapping": {"transfer_authorized": "transfers_from_authorized"},
+                      "summary_only": ["individual_unitemized"], "tolerance": 0.01})
+    log_path = nsession.get_session().workspace / "log.jsonl"
+    entries = [json.loads(x) for x in log_path.read_text(encoding="utf-8").splitlines()]
+    for e in entries:
+        e.pop("reconciliation_blocks", None)
+    log_path.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in entries), encoding="utf-8")
+    md = run("methods_note", {"plan_hash": h})["markdown"]
+    assert "(withheld: reconciliation gap; the gap has since been cleared:" in md
