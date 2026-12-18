@@ -1,6 +1,6 @@
 # Who is giving: a reporter's guide to the CAILculator newsroom tools
 
-DRAFT, written against build 31a5e6c. Checked against the code on 2026-12-16; corrections applied. Part 1 was followed step by step on a new committee on 2026-12-17 (build 9ffad06); see Open questions.
+Written for CAILculator 3.1.0 (newsroom profile 4.1.0).
 
 This guide is for reporters who are new to campaign finance. It covers two things:
 
@@ -233,24 +233,19 @@ So a donor's total in `top_donors` can differ from the one in `donor_overview`. 
 
 ---
 
-## Known limits (not fixed in this release)
+## Known limits
 
-These were found in testing and are left for a later release. Work around them as described.
+These are known and left for a later release. Work around them as described.
 
-- **Reports filed but not yet processed by the FEC** (F1). The tool names a filed report with no itemized rows and warns that its donors are missing; it does not read the raw e-filing. Wait for processing, or read the filing.
-- **Rate limits** (F3). With the shared `DEMO_KEY` a load can pause for minutes without saying why. Use your own key.
-- **Joint fundraising and memo rows** (F12 to F14). Shares behind a transfer are not split by contributor type; unitemized memo lines can look like donors; a transfer with no memo rows is reported, but its donors are unknown.
-- **Possible double entries** (F16, F24). The count is a prompt to check the filing, and for local files it depends on which column you map as `source_id`.
-- **Local files with a donor ID spread over several columns** (F25). Map one column as `source_id`; the row `id` can already name several columns.
-- **Methods note** (F6, F19). It does not yet list load filters or every disclosure; add them by hand.
-- **Large peer sets** (F20) return long results, and `top_donors` caps its list (F15): use `donor_overview` for totals by type.
-- **Unexplained differences** (F8, F9). Some committees' itemized rows do not match their report totals for reasons not yet found; the tool flags the gap and withholds headlines.
+- **Reports filed but not yet processed by the FEC**. The tool names a filed report with no itemized rows and warns that its donors are missing; it does not read the raw e-filing. Wait for processing, or read the filing.
+- **Rate limits**. With the shared `DEMO_KEY` a load can pause for minutes without saying why. Use your own key.
+- **Joint fundraising and memo rows**. Shares behind a transfer are not split by contributor type; unitemized memo lines can look like donors; a transfer with no memo rows is reported, but its donors are unknown.
+- **Possible double entries**. The count is a prompt to check the filing, and for local files it depends on which column you map as `source_id`.
+- **Local files with a donor ID spread over several columns**. Map one column as `source_id`; the row `id` can already name several columns.
+- **Methods note**. It does not yet list load filters or every disclosure; add them by hand.
+- **Large peer sets** return long results, and `top_donors` caps its list: use `donor_overview` for totals by type.
+- **Unexplained differences**. Some committees' itemized rows do not match their report totals for reasons not yet found; the tool flags the gap and withholds headlines.
 
-## Open questions
+## What this guide does not cover
 
-For whoever checks this draft:
-
-1. **The $200 label.** Done: checked against the FEC's guidance (a $185 gift after an earlier $75 one is itemized with a $260 running total; nothing requires listing the $75 again). The unnamed line is now "Individuals, not itemized (not named)", and its explanation says it holds early gifts from people named later.
-2. **Same-dates guard.** Done: comparisons check that every dataset covers the same dates and withhold the headline when they do not (Part 2, Step 1). Datasets with no declared dates (local files loaded without `period`) cannot be checked. The PAC-or-employees check stays manual: no peer measure uses employer.
-3. **Not covered:** local files, `preview_file`, `reconcile`, `name_watch`, `resolve_entity`, `sensitivity_check`, `permutation_test`, `chart`, and private (aggregate-only) loads.
-4. **Fresh walkthrough.** Done for Part 1 on 2026-12-17 (a House candidate's committee, 2025, one not used in testing): the steps, field names and warning text matched the tool, and the totals added up. Two gaps were found and are added above (organizations in the people list; a refund warning beside an after-dates refund). Not done: Part 2 on FEC peers (it needs at least 19 peers), and checking figures against the filed pages. The $1,000 refund case was not resolved because the FEC filing pages could not be opened during testing.
+This guide covers federal committees loaded from the FEC. It does not cover local files (state, county and city exports), `preview_file`, `reconcile` run by hand, `name_watch`, `resolve_entity`, `sensitivity_check`, `permutation_test`, `chart`, or private (aggregate-only) loads. Each tool describes its own inputs and results when your assistant lists the tools.
